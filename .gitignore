@@ -1,0 +1,13 @@
+# KiCad: personal view settings, locks, backups and caches
+*.kicad_prl
+*.lck
+*-backups/
+_autosave-*
+*-bak
+*.kicad_pcb-bak
+*.kicad_sch-bak
+fp-info-cache
+~*
+
+# Rev.3 planning files
+rev3*

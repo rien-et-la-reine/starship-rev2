@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "starship")(type "KiCad")(uri "${KIPRJMOD}/starship.pretty")(options "")(descr "Starship project footprints"))
+)
