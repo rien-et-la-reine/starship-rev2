@@ -1,6 +1,6 @@
 # Starship rev.2
 
-Split 36 key wireless keyboard: nice!nano, Choc v2 hotswap, two main boards and two thumb boards joined by TRRS cables.
+Split 36 key wireless keyboard: nice!nano, Choc v2 hotswap, two main boards and two thumb boards joined by TRRS cables, like rev.1.
 
 ## Status: not built yet
 
