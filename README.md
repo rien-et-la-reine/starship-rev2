@@ -6,7 +6,7 @@ Split 36 key wireless keyboard: nice!nano, Choc v2 hotswap, two main boards and 
 
 No rev.2 board has been made or tested. The boards pass KiCad's checks, and the keys sit where they do on rev.1. The wiring, the stabilizer fit and the keycaps haven't been tried on real parts. If you order these boards before this note is gone, you're testing them.
 
-There's no rev.2 firmware yet. Rev.1 firmware won't work, because this revision moved from matrix to direct scan. The new pins are in `pinmap.md`.
+The ZMK firmware is in its own repo, [zmk-starship-rev2](https://github.com/rien-et-la-reine/zmk-starship-rev2). It hasn't been tested on real boards yet either. Rev.1 firmware won't work, because this revision moved from matrix to direct scan. The new pins are in `pinmap.md`.
 
 ## Ordering the boards
 
@@ -42,7 +42,7 @@ All four boards share `starship.kicad_pcb`, and each board has its own schematic
 ## License
 
 - **Hardware:** Copyright 2026 Harsh Patel. This source describes Open Hardware and is licensed under the CERN-OHL-P v2. You may redistribute and modify it and make products using it under the terms of the [CERN-OHL-P v2](LICENSE) (https://cern.ch/cern-ohl). It is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE. Please see the CERN-OHL-P v2 for applicable conditions.
-- **Firmware:** [MIT](firmware/LICENSE). It covers anything in the `firmware` folder, which is empty for now.
+- **Firmware:** in its own repo, [zmk-starship-rev2](https://github.com/rien-et-la-reine/zmk-starship-rev2), under the MIT license.
 - **3D models and keycaps:** the files in `starship.3dshapes` and `keycaps` are [CC0](starship.3dshapes/LICENSE.txt). Both were made almost entirely with AI and very minimal human involvement, so use them at your own risk. See the notices for the [models](starship.3dshapes/README.md) and the [keycaps](keycaps/README.md).
 - **Other people's work:** the parts in the table below keep their own licenses. "Project's own" means the hardware license above.
 

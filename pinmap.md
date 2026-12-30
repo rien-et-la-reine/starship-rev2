@@ -70,7 +70,7 @@ Numbers in the last column are ZMK `&pro_micro` pins (checked against ZMK v0.2, 
 
 ## Scan pins for ZMK
 
-Same order as the tables above. This is only the pin list. The matrix transform, 36-key layout and keymap positions still need writing, and none of it has been built or tested.
+Same order as the tables above. This is only the pin list. The full shield and keymap are in [zmk-starship-rev2](https://github.com/rien-et-la-reine/zmk-starship-rev2), and haven't been tested on real boards yet.
 
 `starship_left.overlay`
 ```dts
