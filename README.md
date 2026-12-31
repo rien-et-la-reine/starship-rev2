@@ -24,6 +24,25 @@ Each zip in `gerbers` is a separate board. All are 2 layers. The thumb boards si
 - The plate has to be 1.2 mm, or the stabilizer's clips won't fit. Most board makers default to 1.6 mm.
 - The plate is only needed for a stabilizer on the 2u thumb keys. It sits on 1 mm spacers, held by M2 screws.
 
+## Electronics
+
+For one keyboard, both halves:
+
+| Part | Quantity | Reference | Notes |
+|---|---|---|---|
+| nice!nano v2 | 2 | `U201`, `U401` | |
+| 12 pin machine-pin socket strip, with matching pins | 4 | under each nice!nano | two per controller. They lift it about 4.7 mm off the board, which leaves room for the battery |
+| Kailh Choc v2 switch | 36 | `S2xx`-`S5xx` | such as the White Rain. Choc v1 won't fit |
+| Kailh Choc hotswap socket, CPG135001S30 | 36 | `S2xx`-`S5xx` | soldered to the back |
+| TRRS jack, PJ-320A | 4 | `J202`, `J301`, `J402`, `J501` | |
+| Slide switch, MSK12C02 | 2 | `SW201`, `SW401` | power, soldered to the back |
+| Side push button, Panasonic EVQPUC | 2 | `SW202`, `SW402` | reset, soldered to the back |
+| JST PH 2 pin connector, S2B-PH-K | 2 | `J201`, `J401` | battery |
+| 301230 lithium cell, 3 x 12 x 30 mm, with a JST PH plug | 2 | | with built-in protection. Check the wires first, as described below |
+| Kailh Choc v2 2u stabilizer, CPG1353G24D01 | 2 | | optional, for the 2u thumb keys. Needs the stabilizer plate |
+
+There are no diodes or resistors, because every key has its own pin. The two TRRS cables, screws and spacers are in the [base README](base/README.md#hardware-for-both-halves), and the keycaps are in the [keycaps README](keycaps/README.md).
+
 ## Before you connect a battery
 
 **Check that the red wire lines up with the `+` on the board.** Battery plugs aren't wired to a standard, and a reversed battery can destroy the controller. If it's the wrong way round, swap the two wires in the plug. The connector is a 2 pin JST PH, and the space under the controller is sized for a 301230 cell (3 x 12 x 30 mm). Use a cell with built-in protection.
