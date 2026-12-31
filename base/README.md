@@ -26,7 +26,7 @@ The STEP files in this folder:
 | `Flat_foot` | 2 |
 | `Hinge_knob` | 2 |
 
-It's designed for MJF nylon (PA12) from a printing service. The plates are 3 mm thick (2.4 mm around the puck), and the walls around the nuts are at least 1.2 mm and mostly 1.5 mm or more. A few small edges are thinner, so you may still get a thin wall warning. The nut pockets and bolt holes are 0.4 to 0.6 mm oversize, because small holes tend to print tight in MJF. Other printers and materials haven't been considered, and again, this hasn't been ordered yet.
+It's designed for MJF nylon (PA12) from a printing service. The plates are 4.5 mm thick (2.4 mm around the puck), and the walls around the nuts are at least 1.2 mm and mostly 1.5 mm or more. A few small edges are thinner, so you may still get a thin wall warning. The nut pockets and bolt holes are 0.4 to 0.6 mm oversize, because small holes tend to print tight in MJF. Other printers and materials haven't been considered, and again, this hasn't been ordered yet.
 
 ## Hardware for both halves
 
@@ -43,12 +43,12 @@ It's designed for MJF nylon (PA12) from a printing service. The plates are 3 mm 
 | M2 washer, 5 x 0.3 mm (DIN 125) | 16 | 8 under the main spacers, 8 under the main nuts (those only without a puck) |
 | M2 spacer, 4 mm long, 4 to 5 mm wide, no thread | 8 | main boards |
 | M2 spacer, 1 mm long | 8 | thumb boards, under the stabilizer plate |
-| Stick-on rubber dome, about 11 x 5 mm (such as 3M SJ5303) | 12 | 4 fixed feet, 1 leg and 1 flat foot per half |
-| TRRS cable, 4-pole, right-angle at the thumb end | 2 | plug up to about 10 mm deep and 9 mm wide |
+| Stick-on rubber dome, 11.2 x 5.1 mm (such as 3M SJ5003) | 12 | 4 fixed feet, 1 leg and 1 flat foot per half |
+| TRRS cable, 4-pole, right-angle at the thumb end | 2 | plug that sticks out of the jack by up to about 12 mm, and up to 9 mm wide |
 
-The M2 screw heads can't be wider than 3.8 mm or taller than 2 mm. On the main boards they sit between switches and under the keycaps.
+The M2 screw heads can't be wider than 3.8 mm or taller than 2 mm. On the main boards they sit between switches and under the keycaps, with only about 0.35 mm to the nearest switch, so measure yours: heads with ridged sides can be close to 4 mm wide.
 
-All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge knob can touch the desk when the thumb is flat.
+All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge knob can touch the desk when the thumb is flat. They also need to be round, close to half a ball, and no wider than about 11.4 mm to fit the cups in the feet and legs, which are 11.6 mm inside. 3M allows its domes to be 0.5 mm over or under size, so measure yours before you order the prints. If they're wider, raise `LIPR` (see [Changing it](#changing-it)). The thumb feet lean 22° outwards so their domes sit straighter on the desk when tented, and that means they rest on the side of the dome when flat.
 
 **With splitkb tenting pucks:** use M2 x 8 on the main boards instead of M2 x 12, and leave out the 8 nuts and 8 washers under the main trays. splitkb advises no more than 3 mm of thread in the puck, and this gives 2.1 mm. The 4 mm screws that come with the puck are too short here.
 
@@ -61,6 +61,8 @@ All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge k
 - Thumb board, from the top: M2 x 8 screw, stabilizer plate, 1 mm spacer, board, tray. The nuts slide into the tray's posts from the side.
 - Hinge: glue the bolt's head into the knob, and put the M4 nut in the open end of the main tray's barrel. The bolt goes in from the front.
 - Fit the bolts in the legs and flat feet before you stick their domes on, because the dome covers the bolt.
+- Every foot and leg ends in a shallow cup for its dome. On the trays, push each dome against the side of the cup nearest the hinge when you stick it on. When tented, the desk pushes the domes that way, so the cup's wall holds them instead of the glue.
+- The domes stick best if you wipe the cups with isopropyl alcohol first, press the domes in firmly and leave them for up to 3 days before folding or carrying the base. 3M doesn't list nylon among the plastics it tested. The SJ5003 has a rubber glue that gripped difficult plastics better in 3M's tests than the clear SJ5303, but it weakens in heat, so don't leave the keyboard in a hot car.
 - To fold the thumb, loosen the knob, slide the thumb about 1.6 mm towards you along the hinge, turn it, then slide it back and tighten. The plug clears the trays when stowed, so the cable can stay in if it has enough slack.
 - Don't carry the keyboard or lean on it by the thumb. The hinge teeth are the weakest part. By a rough simulation they'd break at about 2 to 3 kg of push on the outer thumb key.
 
@@ -81,9 +83,14 @@ That adds `Thumb_tray_left_fold41`, `Thumb_tray_right_fold41` and `Leg_fold41`, 
 | What | Where |
 |---|---|
 | Thumb distance from the fold | `OUT` in `make/position.py` |
+| Outer feet and the tray corners above them | `RO` in `make/parts.py`, their shared radius. The board's own corners are 0.5 mm less |
 | Thumb feet, as distance along the fold | `FTS` in `make/parts.py` |
+| How far the thumb feet lean outwards | `LEAN` in `make/parts.py` |
+| Cups for the domes | `LIP` (depth), `LIPW` (wall) and `LIPR` (room around the dome) in `make/parts.py`. They also set how wide the feet are |
+| Rounding where the feet and legs meet the trays | `FIL` in `make/parts.py`, and `FILT` for the leaning thumb feet |
 | Tooth width | `TW` in `make/parts.py`. At 30° the teeth and the walls between notches are equally strong |
-| Gap when stowed | the `6.2` in `make/build.ps1` |
+| Gap when stowed | the `3.2` in `make/build.ps1` |
+| Plate thickness | `T` in `make/parts.py`. Plates grow downwards, so take twice the extra thickness off the gap when stowed |
 | Knob length and mark height | `KL` and `MH` in `make/parts.py` |
 | Knob pattern | The place and angle of each star and tilde are in `make/start/marks.json`. Keep the tildes apart so two of them never read as SS, and keep the lines and gaps at 0.8 mm or more, which is JLC3DP's minimum detail for MJF |
 | Room around the nuts and hinge bolt | `M4_NUT`, `M4_HEAD`, `M3_NUT`, `M2_NUT` and `BORE` in `make/parts.py` |

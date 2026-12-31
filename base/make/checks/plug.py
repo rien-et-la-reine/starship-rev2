@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
-# Room around the right-angle cable plug. KiCad's python: plug.py <half>
+# Room around the right-angle cable plug. KiCad's python: plug.py <half> [how far the plug sticks out of the jack, 11.3 mm unless given]
 # turned jack: does a straight plug (10 mm thick, 25 mm long) clear everything at each position?  frame: u out from fold, w along it, z above the thumb tray's underside
 import sys,json,numpy as np
 import os
@@ -23,7 +23,7 @@ def parts(g,R,t,near):
         if g=="thumb" and("J301" in nm_ or "J501" in nm_ or "TRRS" in nm_):continue
         w=w[np.linalg.norm(w.mean(1)-near,axis=1)<60]
         if len(w):o.append(dens(w))
-    for k in("flat","scooped","mixed"):
+    for k in("plinth",):
         for p,v,f,m in lg(f"{S0}/models/{g}_{k}.glb"):
             w=(v@R.T+t)[f];w=w[np.linalg.norm(w.mean(1)-near,axis=1)<60]
             if len(w):o.append(dens(w))
@@ -31,12 +31,13 @@ def parts(g,R,t,near):
 OUT,GT=3.3,4.3;tip=L+ut*(5+OUT)+d*-20.6+nt*(GT+3+1.6+2.5)
 tip=L+ut*(-5+OUT)+d*-26+nt*(GT+3+1.6+2.5)
 A={"main parts":parts("main",Rm,tm,tip),"thumb parts":parts("thumb",Rt,tt,tip)}
-for n in("main_pcb","main_tray","thumb_tray","thumb_pcb","screw","knob","leg","puck"):
+for n in("main_pcb","main_tray","thumb_tray","thumb_pcb","screw","knob","leg","leg_flat","puck"):
     t=ls(M+n+".stl");t=t[np.linalg.norm(t.mean(1)-tip,axis=1)<90];A[n]=dens(t) if len(t) else np.zeros((0,3))
 print("jack parts named:",[n for n in names if "J" in n or "TRRS" in n][:4])
 zt=GT+3+1.6+2.5
-boxes=[((-9.9,.1),(-25.9,-16.9),(zt-4.5,zt+4.5)),((-9.9,-.7),(-43.4,-20),(zt-4.5,zt+4.5))]
-for fold in(0,J["pos"]["normal"]["fold"]):
+OUTW=float(sys.argv[2]) if len(sys.argv)>2 else 11.3
+boxes=[((.1-OUTW,.1),(-25.9,-16.9),(zt-4.5,zt+4.5)),((.1-OUTW,-.7),(-43.4,-20),(zt-4.5,zt+4.5))]
+for fold in(0,J["pos"]["normal"]["fold"],180):
     r={}
     for n,P in A.items():
         if not len(P):continue

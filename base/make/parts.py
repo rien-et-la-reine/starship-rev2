@@ -7,7 +7,7 @@ import FreeCAD as A,Part,MeshPart,numpy as np
 S0=sys.argv[1];OUT=S0+"/"+sys.argv[2];GF=float(sys.argv[3]) if len(sys.argv)>3 else 8.0
 G=json.load(open(OUT+"/geo.json"));V=lambda *a:A.Vector(*[float(x) for x in a]);t0=time.time()
 # ---- sizes
-GT=G.get('GT',4.3);T,GAP,BT=3.0,4.3,1.6           # tray, space under the board, board
+GT=G.get('GT',4.3);T,GAP,BT=4.5,4.3,1.6           # tray, space under the board, board. A thicker tray grows downwards: take twice as much off the folded gap in build.ps1, so the hinge stays put
 H_=GF/2;R=T+H_;RC=.5           # hinge line below the trays; barrel flush with both tray tops; running clearance
 # room for MJF nylon, where small holes tend to come out tight: pocket widths across the flats, and the hinge bolt's hole.
 # Each pocket stays well under its nut's corner-to-corner width (8.1, 6.35 and 4.6 mm), so the nut still can't turn
@@ -55,14 +55,29 @@ B=np.array(simp(G["main"]));yb,xr=B[:,1].min(),B[:,0].max();f2=(Rm.T@d)[:2];u2=(
 xq=(kk-u2[1]*yb)/u2[0];x1=(kk-u2[1]*-118)/u2[0]
 bf=bmain.fuse(poly([(48,yb),(48,-118),(x1,-118),(xq,yb)])).removeSplitter();bf=max(bf.Faces,key=lambda q:q.Area)
 bf=off(off(bf,-4.8),4.8+REV);ff=off(bth,REV)
-FTS=[[34.6,-18.0],[43.1,16.0]]
-SR=(5.6**2+5.1**2)/10.2;SI=SR-5.1;zO=float((Rm@[45,-56,-GAP-T]+tm-nm*(5.0-SI))[2])
+# the outer corners get the same centre and radius as the feet under them, so plate and foot share one wall. The board's own corners there are 6.8 mm
+RO=7.3;e_=[e for e in Part.sortEdges(bf.OuterWire.Edges)[0]];k=[i for i,e in enumerate(e_) if min(v.X for v in e.Vertexes)<48.5];xl=bf.BoundBox.XMin
+keep=[e for i,e in enumerate(e_) if i not in k];ends=[v.Point for i in k for v in e_[i].Vertexes if v.X>=48.5 and any(v.Point.distanceToPoint(q.Point)<1e-6 for g in keep for q in g.Vertexes)];hi,lo=max(ends,key=lambda q:q.y),min(ends,key=lambda q:q.y)
+OUTER=[(xl+RO,hi.y-RO),(xl+RO,lo.y+RO)];s2=RO*math.sqrt(.5);(cx,c1),(_,c2)=OUTER
+bf=Part.Face(Part.Wire(Part.__sortEdges__(keep+[Part.makeLine(hi,V(cx,hi.y,0)),Part.Arc(V(cx,hi.y,0),V(cx-s2,c1+s2,0),V(xl,c1,0)).toShape(),Part.makeLine(V(xl,c1,0),V(xl,c2,0)),Part.Arc(V(xl,c2,0),V(cx-s2,c2-s2,0),V(cx,lo.y,0)).toShape(),Part.makeLine(V(cx,lo.y,0),lo)])));assert bf.isValid()
+if bf.normalAt(0,0).z<0:bf=bf.reversed()
+# ---- feet: one off-the-shelf dome everywhere (11.2 mm wide, 5.1 mm tall), sitting in a cup at the end of a plain round peg.
+# The cup's wall takes the sideways push on a tented dome that its glue would otherwise have to hold. The cup is kept close, 11.6 mm inside, so it still holds a dome that is slightly small.
+# The thumb's pegs lean outwards, so their domes aren't loaded so far sideways when tented. Each one tips around its dome's centre,
+# which keeps its height above the desk the same in every position
+LEAN=22.0;LIP,LIPW,LIPR=1.2,1.2,.2                                 # lean in degrees; cup depth, wall, room around the dome
+DD,DHT,BO=11.2,5.1,8.0-T;SR=((DD/2)**2+DHT**2)/(2*DHT);SI=SR-DHT;RL=DD/2+LIPR+LIPW;LA=math.radians(LEAN)   # BO: tray to dome; SI: dome's base to its centre; RL: outside of a peg
+FIL,FILT,RIM,LEGR=3.0,2.0,1.2,8.0                                           # rounding where a foot or leg meets its tray, and for the leaning feet; edge thickness of the screw-on ones; radius of the tall leg under its flare
+FTS=[[34.6,-18.0],[43.5,18.3]]                                     # thumb feet: distance from the fold (worked out below) and along it
+zO=float((Rm@[*OUTER[0],-GAP-T]+tm-nm*(BO-SI))[2])
 for f in FTS:
-    z=lambda u:float((tp(u,0,f[1])-nt*(5.0-SI))[2]);f[0]=(zO-z(0))/(z(1)-z(0))
+    z=lambda u:float((tp(u,0,f[1])-nt*(BO-SI))[2]);f[0]=(zO-z(0))/(z(1)-z(0))
 a0=ff.Area;s=ff.extrude(V(0,0,1))
-for f in FTS:q=(Rt.T@(tp(f[0],0,f[1])-tt))[:2];s=s.fuse(Part.makeCylinder(6.3,1,V(*q,0)))
+print_=lambda f,o:poly([(Rt.T@(tp(f[0]-(BO-SI)*math.tan(LA)+(RL/math.cos(LA)+o)*math.cos(k),0,f[1]+(RL+o)*math.sin(k))-tt))[:2] for k in np.linspace(0,2*math.pi,96,endpoint=False)])   # where a leaning peg meets the tray
+for f in FTS:s=s.fuse(pr(print_(f,.1),0,1))
 flat=lambda s:poly(simp([(v.x,v.y) for v in max([q for q in s.removeSplitter().Faces if q.BoundBox.ZMax<1e-6],key=lambda q:q.Area).OuterWire.discretize(Deflection=.004)],.01))
 ff=flat(s);k=off(off(ff,4.0),-4.0);ff=flat(k.extrude(V(0,0,1)));print("lug adds",round(ff.Area-a0,1),"mm2");assert ff.Area>a0
+for f in FTS:assert print_(f,.05).cut(ff).Area<.01,"a thumb foot sticks out past the tray"
 def trim(face,f,Q,t,o0,o1,knob): # cut the fold side in plan, then round every outside corner
     loc=lambda x,w:(Q.T@(f(x,0,w)-t))[:2];box=lambda x0,x1,a,b:poly([loc(x0,a),loc(x1,a),loc(x1,b),loc(x0,b)])
     face=face.cut(box(-40,AX+.8,-70,70)).cut(box(-40,AX+R+RC,o0,o1))
@@ -117,18 +132,29 @@ assert len(kb.Solids)==1,"the knob came out in pieces";kb=kb.Solids[0]
 Wm=Wm.cut(cm(*PC,-20,-GAP-WEB,PR+1.6)).cut(cm(*PC,-20,1,3.5))
 sq=lambda x,y,a,z0,z1:Part.makeBox(a,a,z1-z0,V(x-a/2,y-a/2,z0)).transformed(MM)
 for x,y in PH4:Wm=Wm.cut(sq(x,y,3.8,-20,1)) # the puck's posts are 3 mm square (product photo), so square holes
-# ---- feet: one off-the-shelf dome everywhere (11.2 mm wide, 5.1 mm tall), on plain round bosses square to the tray
-DD,DHT=11.2,5.1;SR=((DD/2)**2+DHT**2)/(2*DHT);SI=SR-DHT;feet=[];BR=5.9
+feet=[]
 def low(p,n):return float((p+n*(SI))[2]-SR)         # lowest point of a dome whose base sits at p, n pointing up out of the tray top
 def dome_at(p,n):return Part.makeSphere(SR,V(*(p+n*SI))).common(Part.makeCylinder(SR+1,SR+3,V(*p),V(*(-n))))
-OUTER=[(45,-56),(45,-132.6)];BO=5.0 # every foot is the same: a 5 mm cone with a dome on it, so the trays sit level when flat
-def foot(p,n,M): # returns the tray with the cone added
-    feet.append(dome_at(p-n*(BO+.001),n));c=Part.makeCone(5.65,5.9,BO,V(*(p-n*BO)),V(*n));s0=Part.makeCylinder(5.85,.8,V(*(p-n*.05)),V(*n))
-    want=M.Volume+c.fuse(s0).Volume-M.common(c.fuse(s0)).Volume
-    for t,q in(("plain",lambda:M.fuse(c.fuse(s0))),("cone only",lambda:M.fuse(c)),("cleaned",lambda:M.removeSplitter().fuse(c)),("fuzzy",lambda:M.fuse([c.fuse(s0)],1e-3)),("fuzzy 2",lambda:M.fuse([c],2e-3))):
-        x=q()
-        if len(x.Solids)==1 and x.isValid():print("   foot joined:",t,"volume error",round(x.Volume-want,2));return x
-        print("   foot not joined:",t,len(x.Solids),"overlap",round(M.common(s0).Volume,1),"of",round(s0.Volume,1))
+cup=lambda b,q:Part.makeCylinder(RL-LIPW,LIP+1,V(*b),V(*q))         # b: middle of the dome's base, q: towards its tip
+def blend(c,p,n,r_,lim=10.5): # round the inside corner where c meets the flat face through p
+    e=[e for e in c.Edges if max(abs((np.array(v)-p)@n) for v in e.discretize(9))<1e-4 and max(np.linalg.norm(np.array(v)-p) for v in e.discretize(9))<lim]
+    assert e,"no edge to round";c=c.makeFillet(r_,e);assert c.isValid() and len(c.Solids)==1,"rounding";return c.Solids[0]
+def tidy(s): # merges split faces. That can break a part, and even the original, so it works on a copy and gives nothing back if it fails
+    q=s.copy().removeSplitter();return q if q.isValid() and len(q.Solids)==1 else None
+def foot(p,n,M,plan,rad,out=None): # returns the tray with the peg added, leaning towards `out` if given. plan: the tray's outline as a solid, which the rounding stays inside (a leaning peg itself may reach past it)
+    q=-n if out is None else out*math.sin(LA)-n*math.cos(LA);b=p-n*(BO-SI)+q*SI;feet.append(dome_at(b+q*.001,-q));under=Part.makeCylinder(40,40,V(*p),V(*(-n)))
+    peg=lambda more:Part.makeCylinder(rad,20+LIP+more,V(*(b-q*20)),V(*q)).common(under);size=FIL if out is None else FILT
+    for r_ in(size,size-.1,size+.1,size-.2,size+.2,size-.35,size+.35):   # a hair more or less rounding, if the exact size won't merge cleanly
+        skirt=blend(peg(10).fuse(Part.makeCylinder(16,.8,V(*p),V(*n))).removeSplitter(),p,n,r_).common(plan).common(Part.makeCylinder(60,60,V(*(b+q*LIP)),V(*(-q))))   # the plate-side disc ties it into the tray
+        c=peg(0).fuse(skirt).cut(cup(b,q))
+        if not c.isValid() or len(c.Solids)!=1:continue
+        want=M.Volume+c.Volume-M.common(c).Volume
+        for how in(0,1e-3):
+            x=M.fuse([c],how) if how else M.fuse(c)
+            if len(x.Solids)!=1 or not x.isValid():continue
+            x=tidy(x)
+            if x and abs(x.Volume-want)<.2:print("   foot joined, rounding",round(r_,2),"volume error",round(x.Volume-want,2));return x
+        print("   foot not joined with rounding",round(r_,2))
     raise SystemExit("foot will not join")
 desk=low(Rm@[*OUTER[0],-GAP-T]+tm-nm*BO,nm)
 print("thumb feet at",np.round(FTS,2).tolist(),"outer feet off the desk by",round(low(Rm@[*OUTER[1],-GAP-T]+tm-nm*BO,nm)-desk,3))
@@ -141,6 +167,9 @@ for name,fold in(("flat",0),("normal",ANGLE)):
     POS[name]=dict(fold=fold,turn=fold-ang,tent=math.degrees(math.acos(min(1,n@nm))),thumb=math.degrees(math.acos(min(1,n@tn))),miss=float((c[1]-CO[0])@n),leg=float((lt-CO[0])@n/(nm@n))+SI,n=n.tolist(),rock=math.degrees(math.atan2(n[0],n[2])),over=CO[0].tolist(),
       low={k:round(float(min((q-CO[0])@n for q in v)+SR),2) for k,v in dict(hinge=[mp(AX,AZ,w)-n*r_ for w,r_ in((W0-KL,6.25),(W1,R))],puck=[Rm@[PC[0]+PR*math.cos(a),PC[1]+PR*math.sin(a),-GAP-PH]+tm for a in np.linspace(0,6.28,40)],thumb_tray=[turn(Rt@[v.X,v.Y,-GT-T]+tt,fold-ang) for v in ff.OuterWire.Vertexes],main_tray=[Rm@[v.X,v.Y,-GAP-T]+tm for v in bf.OuterWire.Vertexes]).items()})
     print(f"{name:7s}",{k:(round(v,2) if isinstance(v,float) else v) for k,v in POS[name].items() if k not in("n","over","turn","rock")})
+# ---- the thumb tray's lowest edge, tented: bevelled level with the desk, so it stays clear however thick the tray is
+LOW=1.3;n=np.array(POS["normal"]["n"]);a_=-POS["normal"]["turn"];q_=turn(CO[0]-n*(SR-LOW),a_);n_=turn(AXP+n,a_)-AXP;v0=Wt.Volume
+below=Part.makeCylinder(400,60,V(*q_),V(*(-n_)));Wt=Wt.cut(below);print("bevel takes",round(v0-Wt.Volume,1),"mm3 off the thumb tray")
 # ---- thumb tray: posts, trapped nuts
 m2=[];SIDE=[]
 for x,y in HT:
@@ -148,17 +177,18 @@ for x,y in HT:
     h=lambda af,z0,z1:Part.Face(Part.makePolygon([V(x+af/math.sqrt(3)*math.cos(a0+math.pi/3*q),y+af/math.sqrt(3)*math.sin(a0+math.pi/3*q),z0) for q in range(7)])).extrude(V(0,0,z1-z0)).transformed(MT)
     print("   thumb screw at",np.round([(Rt@[x,y,-GT-T]+tt-L)@ut,(Rt@[x,y,-GT-T]+tt-L)@d],1))
     # M2 x 8: the nut slides into the post from the side, above the tray, so nothing has to be reached from below
-    f_=(c[k]-[x,y])/np.linalg.norm(c[k]-[x,y]);a0=math.atan2(f_[1],f_[0]);b0=-GT-T;n_=np.array([-f_[1],f_[0]])
+    f_=(c[k]-[x,y])/np.linalg.norm(c[k]-[x,y]);a0=math.atan2(f_[1],f_[0]);b0=-GT-3.0;n_=np.array([-f_[1],f_[0]])
     sl=[np.array([x,y])+f_*a+n_*b for a,b in((0,-M2_NUT/2),(9,-M2_NUT/2),(9,M2_NUT/2),(0,M2_NUT/2))]
     blunt=[np.array([x,y])+f_*a+n_*b for a,b in((2.3,-6),(12,-6),(12,6),(2.3,6))]   # square off the post at the slot's mouth, so its sides don't taper to nothing
     Wt=Wt.fuse(ct(x,y,-GT-.5,0,2.5)).fuse(Part.makeCylinder(M2_NUT/math.sqrt(3)+1.55,3.4,V(x,y,b0+2.5)).common(pr(ff,b0,1)).cut(pr(poly(blunt),b0+3.0,b0+9)).transformed(MT)).cut(ct(x,y,b0+2.0,1,1.2)).cut(h(M2_NUT,b0+2.95,b0+4.75)).cut(pr(poly(sl),b0+3.0,b0+4.75).transformed(MT))
     m2.append(h(4.0,b0+3.1,b0+4.7).cut(ct(x,y,-20,1,1.0)))
 fo=lambda x,y:np.array([(Rm@[x,y,-GAP-T]+tm-L)@um,(Rm@[x,y,-GAP-T]+tm-L)@d])
 for f in FTS:
-    e_=[np.array([f[0],f[1]-s]) for s in(0,SL)];gh=min(np.linalg.norm(fo(*q)-e) for q in PH4 for e in e_)-6.4-2.5;gp=min(np.linalg.norm(fo(*PC)-e) for e in e_)-PR-5.9
-    print("  foot",np.round(f,1),"opening to nearest puck washer",round(gh,1),"| folded foot to puck",round(gp,1));assert gh>.3 and gp>.3
-for q in OUTER:Wm=foot(Rm@[*q,-GAP-T]+tm,nm,Wm)
-for f in FTS:Wt=foot(tp(f[0],0,f[1]),nt,Wt)
+    e_=[np.array([f[0],f[1]-s]) for s in(0,SL)];gh=min(np.linalg.norm(fo(*q)-e) for q in PH4 for e in e_)-RL-2.31;gp=min(np.linalg.norm(fo(*PC)-e) for e in e_)-PR-RL
+    print("  foot",np.round(f,1),"folded foot to nearest puck nut",round(gh,1),"| to puck",round(gp,1));assert gh>.5 and gp>.5
+PLm=pr(trim(bf,mp,Rm,tm,W0-SL-RC-3,0,True),-GAP-T-15,-GAP-T+.8).transformed(MM);PLt=pr(trim(ff,tp,Rt,tt,-FG,W1+SL+RC+3,True),-GT-T-15,-GT-T+.8).transformed(MT).cut(below)   # the feet must not fill the bevel back in
+for q in OUTER:Wm=foot(Rm@[*q,-GAP-T]+tm,nm,Wm,PLm,RO)
+for f in FTS:Wt=foot(tp(f[0],0,f[1]),nt,Wt,PLt,RL,ut)
 def hull2(P):
     P=sorted(map(tuple,np.round(P,4)))
     def h(P):
@@ -168,9 +198,15 @@ def hull2(P):
             o.append(q)
         return o
     return h(P)[:-1]+h(P[::-1])[:-1]
-HU=[]
+HU=[];LP=[] # openings in the main tray for the stowed feet: the part of each peg that reaches that deep, seen square to the trays, with 0.65 mm around it
+for h in np.linspace(-12,SI+LIP,60):
+    for k in np.linspace(0,2*math.pi,72,endpoint=False):
+        if BO-SI+h*math.cos(LA)-RL*math.cos(k)*math.sin(LA)>GF-.6:LP.append((h*math.sin(LA)+RL*math.cos(k)*math.cos(LA),RL*math.sin(k)))
+LP=hull2(LP);LP=[(x+.65*math.cos(k),y+.65*math.sin(k)) for x,y in LP for k in np.linspace(0,2*math.pi,24,endpoint=False)]
 for f in FTS:
-    q=hull2([(f[0]+ex+6.1*math.cos(a),f[1]+s+6.1*math.sin(a)) for a in np.linspace(0,2*math.pi,72,endpoint=False) for s in(-SL,0) for ex in(-.3,.3)])
+    q=hull2([(f[0]+ex+6.1*math.cos(a),f[1]+s+6.1*math.sin(a)) for a in np.linspace(0,2*math.pi,72,endpoint=False) for s in(-SL,0) for ex in(-.3,.3)]+[(f[0]+x,f[1]+s+y) for x,y in LP for s in(-SL,0)])
+    e_=np.roll(np.array(q),-1,0)-q;gw=min(float(np.linalg.norm(np.array(q)+e_*np.clip(((fo(*w)-q)*e_).sum(1)/(e_*e_).sum(1),0,1)[:,None]-fo(*w),axis=1).min()) for w in PH4)-2.5
+    print("  opening to nearest puck washer",round(gw,2));assert gw>.3
     HU.append(q)
     print("opening",np.ptp(np.array(q),axis=0).round(1),"mm");Wm=Wm.cut(Part.Face(Part.makePolygon([V(*mp(x,-1,y)) for x,y in q+q[:1]])).extrude(V(*(nm*6))))
 # the puck's shallow recess runs on around both openings, so no thin lip is left between them
@@ -190,17 +226,18 @@ cy=lambda rr,z0,z1:Part.makeCylinder(rr,z1-z0,V(*(lt+nm*z0)),V(*nm))
 def rim(face,xy): # distance from a point to the tray's own edge
     return min(Part.Vertex(V(*xy,0)).distToShape(e)[0] for e in face.OuterWire.Edges)
 w2=lambda Q,t,p:(Q.T@(p-t))[:2]
-fr=[("outer 1",rim(bf,OUTER[0]),5.9),("outer 2",rim(bf,OUTER[1]),5.9),*[(f"thumb {k+1}",rim(ff,w2(Rt,tt,tp(f[0],0,f[1]))),5.9) for k,f in enumerate(FTS)],("leg",rim(bf,LX),9.6)]
+fr=[("outer 1",rim(bf,OUTER[0]),RO),("outer 2",rim(bf,OUTER[1]),RO),("leg",rim(bf,LX),LEGR+FIL+.1)]
 print("inside the tray edge by:",", ".join(f"{n} {e-q:.1f}" for n,e,q in fr))
-mkleg=lambda LL:Part.makeCone(9.6,5.8,LL,V(*lt),V(*dn)).cut(cy(1.7,-LL-1,1)).cut(cy(3.1,-LL-1,-hd)).cut(hexa(M3_NUT,-2.6,1))
+flare=lambda c,r_:blend(c.fuse(Part.makeCylinder(r_+FIL+.1,RIM,V(*lt),V(*dn))).removeSplitter(),lt+dn*RIM,nm,FIL,r_+1)   # the same rounding on the screw-on legs, ending in a rim
+mkleg=lambda LL:flare(Part.makeCone(LEGR,RL,LL+LIP,V(*lt),V(*dn)),LEGR).cut(cup(lt+dn*LL,dn)).cut(cy(1.7,-LL-1,1)).cut(cy(3.1,-LL-1,-hd)).cut(hexa(M3_NUT,-2.6,1))
 leg=mkleg(Ln)
 # flat position: a short foot on the same thread, M3 x 8 hex-head bolt held in a hex pocket under the dome
-leg_flat=Part.makeCone(5.9,5.65,BO,V(*lt),V(*dn)).cut(cy(1.7,-BO-1,1)).cut(hexa(M3_NUT,-BO-1,-BO+2.1));bolt_flat=hexa(5.45,-BO+.05,-BO+2.08).fuse(cy(1.45,-BO+2,-BO+10.08))
-Wm=Wm.fuse(cy(M3_NUT/math.sqrt(3)+1.55,T-.5,NF+NH)).cut(cy(1.75,-1,NF+.1)).cut(hexa(M3_NUT,NF,NF+NH+2))
+leg_flat=flare(Part.makeCylinder(RL,BO+LIP,V(*lt),V(*dn)),RL).cut(cup(lt+dn*BO,dn)).cut(cy(1.7,-BO-1,1)).cut(hexa(M3_NUT,-BO-1,-BO+2.1)).removeSplitter();bolt_flat=hexa(5.45,-BO+.05,-BO+2.08).fuse(cy(1.45,-BO+2,-BO+10.08))
+Wm=(Wm.fuse(cy(M3_NUT/math.sqrt(3)+1.55,T-.5,NF+NH)) if NF+NH>T else Wm).cut(cy(1.75,-1,NF+.1)).cut(hexa(M3_NUT,NF,NF+NH+2))
 mg=[(hexa(5.45,NF+.02,NF+NH).cut(cy(1.5,0,9)),cy(2.75,-hd-3.0,-hd-.02).fuse(cy(1.45,-hd-.1,tipz)).fuse(hexa(5.45,-2.55,-.15)))]
 print("leg length",round(Ln,1),"mm | M3 x",int(BL),"bolt, head seat leaves",round(Ln-hd,2),"mm for a 3 mm head | nut and bolt top",round(tipz,1),"above tray bottom, board at",GAP+T)
 dome=dome_at(lt+dn*(Ln+.001),nm);domes={k:dome_at(lt+dn*(q+.001),nm) for k,q in(('flat',BO),)}
-Wm,Wt=Wm.removeSplitter(),Wt.removeSplitter()
+Wm,Wt=tidy(Wm) or Wm,tidy(Wt) or Wt
 for n_,q_ in(("main",Wm),("thumb",Wt)):
     if len(q_.Solids)>1:print("  LOOSE PIECE in",n_,[(round(x.Volume,1),np.round([(np.array(x.CenterOfMass)-L)@v for v in((um,d,nm) if n_=="main" else (ut,d,nt))],1).tolist()) for x in q_.Solids])
 print("solids",len(Wm.Solids),len(Wt.Solids),"valid",Wm.isValid(),Wt.isValid(),"faces",len(Wm.Faces),len(Wt.Faces));assert len(Wm.Solids)==len(Wt.Solids)==1,'a tray came out in pieces';Wm,Wt=big(Wm),big(Wt)
@@ -208,13 +245,17 @@ C=Part.makeCompound;z=-GAP;zp=z-PH
 pk=cm(*PC,zp,z-2.4,PR).cut(cm(*PC,-30,0,3.1))
 for x,y in PH4:pk=pk.fuse(sq(x,y,3.0,z-2.6,z-.001).common(cm(*PC,z-3,z,PR-.02)))
 hexz=lambda x,y,af,z0,z1:Part.Face(Part.makePolygon([V(x+af/math.sqrt(3)*math.cos(math.pi/3*k),y+af/math.sqrt(3)*math.sin(math.pi/3*k),z0) for k in range(7)])).extrude(V(0,0,z1-z0)).transformed(MM)
+# M2 socket-head screws at full size: 3.8 mm wide, 2 mm tall, for a 1.5 mm key
+head=lambda x,y,z,M:Part.makeCylinder(1.9,2,V(x,y,z)).cut(Part.Face(Part.makePolygon([V(x+1.5/math.sqrt(3)*math.cos(math.pi/3*k),y+1.5/math.sqrt(3)*math.sin(math.pi/3*k),z+1) for k in range(7)])).extrude(V(0,0,2))).transformed(M)
 P=dict(leg_flat=leg_flat,bolt_flat=bolt_flat,dome_flat=domes['flat'],main_tray=Wm,thumb_tray=Wt,leg=leg,feet=C(feet+[dome]),screw=scr,knob=kb,main_pcb=bm,thumb_pcb=bt,puck=pk,m3nut=nut,nuts_t=C(m2),
  spacers=C([cm(x,y,z+.3,-.001,2).fuse(cm(x,y,z,z+.3,2.5)).cut(cm(x,y,z-1,1,1.1)) for x,y in PH4]),nuts=C([hexz(x,y,4,z-WEB-1.9,z-WEB-.3).cut(cm(x,y,-20,0,1.0)).fuse(cm(x,y,z-WEB-.3,z-WEB,2.5).cut(cm(x,y,-20,0,1.1))) for x,y in PH4]),
- heads_main=C([cm(x,y,BT+.01,BT+.6,1.9) for x,y in PH4]),heads_thumb=C([ct(x,y,BT+2.21,BT+2.8,1.9) for x,y in HT]),mag_tray=C([q[0] for q in mg]),mag_leg=C([q[1] for q in mg]))
+ heads_main=C([head(x,y,BT+.01,MM) for x,y in PH4]),heads_thumb=C([head(x,y,BT+2.21,MT) for x,y in HT]),mag_tray=C([q[0] for q in mg]),mag_leg=C([q[1] for q in mg]))
 bad=[]
 for k,s in P.items():
     s.exportBrep(f"{OUT}/{k}.brep");m=MeshPart.meshFromShape(Shape=s,LinearDeflection=.08,AngularDeflection=.3);m.write(f"{OUT}/{k}.stl");v=sum(q.Volume for q in s.Solids)
     if not s.isValid() or not m.isSolid() or m.countNonUniformOrientedFacets() or abs(m.Volume-v)>.03*abs(v)+.05:bad.append(k)
 print("BROKEN PARTS:",bad) if bad else print("every part is a sound, closed solid")
-json.dump(dict(desk=desk),open(OUT+"/desk.json","w"));json.dump(dict(o=L.tolist(),L=L.tolist(),um=um.tolist(),ut=ut.tolist(),d=d.tolist(),nm=nm.tolist(),nt=nt.tolist(),axis=mp(AX,AZ,0).tolist(),fold=ang,pos=POS),open(OUT+"/joint.json","w"))
+json.dump(dict(desk=desk),open(OUT+"/desk.json","w"));L3=L+nm*(T-3)-um*(T-3)*math.tan(TA)   # for the checks and the viewer: where the fold line would be with 3 mm trays
+json.dump(dict(o=L3.tolist(),L=L3.tolist(),T=T,um=um.tolist(),ut=ut.tolist(),d=d.tolist(),nm=nm.tolist(),nt=nt.tolist(),axis=mp(AX,AZ,0).tolist(),fold=ang,pos=POS),open(OUT+"/joint.json","w"))
 print("barrel diameter",2*R,"| puck face to desk",round((Rm@[*PC,zp]+tm)[2]-desk,1),"| volume cm3",round(Wm.Volume/1000,1),round(Wt.Volume/1000,1),"| overlap at the 40 degree drawing pose, 0 only if that is the typing angle",round(Wm.common(Wt).Volume,3),"screw",round(scr.common(Wm).Volume+scr.common(Wt).Volume,3),"nut",round(nut.common(Wm).Volume,3),"| built in",round(time.time()-t0,1),"s")
+if bad:raise SystemExit("broken parts: "+", ".join(bad))

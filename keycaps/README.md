@@ -6,49 +6,50 @@ Printable keycaps for Kailh Choc v2 switches, along with the script that draws t
 
 ## Print a test first
 
-Real switches, printers and materials vary, so print `Stem_fit_test.stl` before a full set. It has four 1u caps with different stem slots, marked with dots on the front wall:
+Real switches, printers and materials vary, so print `Stem_fit_test.stl` before a full set. It has six level 1u caps, covering three stem thicknesses and two slot widths. Hold a cap with its row of dots facing you to read it:
 
-| Dots | Slot width |
+| Dots in front | Stem diameter | Thinnest stem wall |
+|---|---|---|
+| 1 | 5.20 mm | 0.40 mm |
+| 2 | 5.30 mm | 0.45 mm |
+| 3 | 5.40 mm | 0.50 mm |
+
+A dot on the right side means the wider 1.48 mm slot. No dot there means 1.42 mm.
+
+Pick the thickest stem that goes on without force, with the slot that grips the switch and still presses all the way down. [Kailh's drawing](https://p.globalsources.com/IMAGES/PDT/SPEC/756/K1236877756.pdf) gives 5.50 mm inside the ring around the switch's stem. The switch's cross is 1.30 mm thick and 4.00 mm long. These caps use a 5.30 mm stem with a 1.45 x 4.15 mm slot, loose on purpose because small openings tend to print undersize in MJF: a loose cap can be packed out with a bit of thin tape, but a tight slot is hard to file. To change them, use `stem_diameter` and `slot_width` as shown in [Changing them](#changing-them).
+
+- **The stem is the thinnest part.** At the corners of the cross slot its wall is only about 0.45 mm. Some printing services won't accept that, so check their minimum before you order.
+- **The 2u caps are the least certain.** They're made for the Kailh CPG1353G24D01 stabilizer, but were checked against a stabilizer model that was estimated from photos. In that model the stabilizer's cross is only about 1 mm thick, so the outer posts may be loose. If you can measure yours, set `stab_slot_width` to about 0.05 mm more.
+
+## The caps
+
+There are thirteen caps in `plinth`, each with a raised, soft-cornered top on a lower skirt.
+
+| Cap | Top |
 |---|---|
-| 1 | 1.30 mm |
-| 2 | 1.34 mm |
-| 3 | 1.38 mm |
-| 4 | 1.42 mm |
+| `Plinth_1.00u_flat` | level saddle: left and right edges 0.5 mm up, front and back 0.15 mm down |
+| `Plinth_1.00u_tilted` | the same saddle, tilted 13° |
+| `Plinth_Homing_1.00u_bar` | the level cap with a raised bar for the index fingers |
+| `Plinth_Homing_1.00u_star` | the same with the star from the board's `STAR*SHIP~` wordmark |
+| `Plinth_Homing_1.00u_tilde` | the same with the wordmark's tilde |
+| `Plinth_Thumb_*_flat` | level round bowl, 0.4 mm deep, in 1.25u, 1.5u, 1.75u and 2u |
+| `Plinth_Thumb_*_tilted` | the same bowl, tilted 5°, in the same four sizes |
 
-Pick the one that grips the switch and still presses all the way down. The caps in this folder use 1.35 mm, and the last section shows how to change it.
-
-- **The stem is the thinnest part.** Its wall is only about 0.64 mm at the ends of the cross slot. Some printing services won't accept that, so check their minimum before you order.
-- **The 2u caps are the least certain.** They're made for the Kailh CPG1353G24D01 stabilizer, but were checked against a stabilizer model that was estimated from photos.
-
-## The three sets
-
-| Set | Caps | Where | Shape |
-|---|---|---|---|
-| Flat | 13 | this folder | flat top |
-| Scooped | 14 | `scooped` | shallow dip from side to side, 0.55 mm deep |
-| Thumb | 10 | `thumb_convex` | low dome, 0.65 mm high |
-
-- Every set has 1u, 1.25u, 1.5u, 1.75u and 2u caps, both level and tilted. The tilt is 7° for the finger caps and 5° for the thumb caps.
-- The flat and scooped sets also have three 1u homing caps for the index fingers, with a raised bar, star or tilde.
-- The STEP files are placed where the caps sit on the board. The files in `stl` are the same 37 caps, moved down so they're ready to slice.
-- The board's 3D view uses the flat set.
-- `Tilt_test_8_12_15.stl` is a print of seven caps for comparing tilts. One dot is 8°, two is 12°, three is 15°, and the flat one has none. There's a flat version here and a scooped one in `scooped`.
-
-## Recommended mix for 36 keys
+For 36 keys, print:
 
 | Cap | Quantity | Where |
 |---|---|---|
-| `scooped/Blank_1.00u_tilted` | 20 | top and bottom rows, high side away from the home row |
-| `scooped/Blank_1.00u_flat` | 8 | home row |
-| `scooped/Homing_1.00u_star` | 1 | left index finger |
-| `scooped/Homing_1.00u_tilde` | 1 | right index finger |
-| `scooped/Blank_1.00u_col_tilted` | 2 | outer pinky keys, high side facing out |
-| `thumb_convex/Thumb_1.50u_convex` | 2 | thumb key closer to the fingers |
-| `thumb_convex/Thumb_2.00u_convex_tilted` | 2 | thumb key farther from the fingers, with the stabilizer |
+| `Plinth_1.00u_tilted` | 22 | top and bottom rows, high side away from the home row, and the outer pinky keys, turned so the high side faces out |
+| `Plinth_1.00u_flat` | 8 | home row |
+| `Plinth_Homing_1.00u_star` | 1 | left index finger |
+| `Plinth_Homing_1.00u_tilde` | 1 | right index finger |
+| `Plinth_Thumb_1.50u_flat` | 2 | thumb key closer to the fingers |
+| `Plinth_Thumb_2.00u_tilted` | 2 | thumb key farther from the fingers, with the stabilizer |
 
-- `Blank_1.00u_col_tilted` leans 6° sideways, so the dip still runs the same way as on the other keys.
-- For a 1.25u and 1.75u thumb pair, use those sizes from any set.
-- The thumb caps were drawn for a thumb folded at 40°, and the [rev.2 base](../base/README.md) holds it at 57° for typing. They still fit. The tilted ones lean 5° back towards your hand, so use the level ones if you want the full angle.
+- A 1.25u and 1.75u thumb pair fits the same space.
+- For plain bars, print two of `Plinth_Homing_1.00u_bar` instead of the star and tilde. The marks stand 0.45 mm high.
+- Print the STL files, which are already moved down so they're ready to slice. The STEP files are the same caps placed where they sit on the board, and the board's 3D view uses them.
+- To compare tilts before you print a set, make `Plinth_tilt_test_11_13_15.stl` with the script's `--tests` option. It has seven caps: one dot is 11°, two is 13°, three is 15°, and the level one has none.
 
 ## Printing
 
@@ -59,25 +60,13 @@ These are suggestions, not tested settings.
 
 ## Changing them
 
-Everything here needs [FreeCAD](https://www.freecad.org) 1.0.
-
-**In FreeCAD:** open `Starship_Keycap.FCStd` (scooped), `Starship_Keycap_Flat.FCStd` or `Starship_Thumb_Convex.FCStd`, select `VarSet` in the model tree and change the numbers. If `TopRimFillet` shows an error after a big change to a scooped cap, open it and select the top edge again, or use the script instead.
-
-**With the script:** run these from this folder in PowerShell. This makes one cap with a tighter stem and a 10° tilt, in a new folder:
+The caps come from `make_plinth.py`. It needs Python with numpy and scipy, and the Python inside [FreeCAD](https://www.freecad.org) 1.0 has both. Run it from this folder in PowerShell. This makes the whole set with a wider slot and a taller plinth, in a new folder:
 
 ```powershell
-& "C:\Program Files\FreeCAD 1.0\bin\python.exe" make_keycaps.py --out my_caps --style scooped --cap Blank_1.00u_tilted --setting slot_width=1.32 --setting tilt_row=10
+& "C:\Program Files\FreeCAD 1.0\bin\python.exe" make_plinth.py --out my_caps --setting slot_width=1.48 --setting plinth_height=2.1
 ```
 
-This makes every cap for 18 x 17 mm Choc spacing, with shorter sides so they clear the switch:
-
-```powershell
-& "C:\Program Files\FreeCAD 1.0\bin\python.exe" make_keycaps.py --pitch choc --out choc_caps
-```
-
-Without `--out`, it replaces the files in this folder. Leave out `--cap` to make whole sets, and add `--no-stl` or `--no-fcstd` to skip those files. All the settings are listed at the top of the script.
-
-The script stops if a cap comes out broken, has too thin a top, or would hit the switch when pressed.
+Add `--cap` and a name to make one cap, `--tests` to make the stem and tilt tests too, or `--step` to save the STEP files as well. Use `--step` when you change the caps in this folder, so the board's 3D view matches. Without `--out`, it replaces the files here. All the settings are at the top of the script. It stops without saving anything if a setting is out of range or a cap comes out broken.
 
 ## License
 

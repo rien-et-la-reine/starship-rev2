@@ -477,8 +477,7 @@
 			(xyz 0 0 0)
 		)
 	)
-	(model "${KIPRJMOD}/keycaps/Blank_1.50u_flat.step"
-		(opacity 0.5)
+	(model "${KIPRJMOD}/keycaps/plinth/Plinth_Thumb_1.50u_flat.step"
 		(offset
 			(xyz 0 0 0)
 		)

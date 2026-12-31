@@ -12,27 +12,6 @@ cli = os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe")
 repo = os.getcwd().replace("\\", "/")
 source = "starship.kicad_pcb"
 
-# the keycaps README's recommended mix: scooped finger caps, domed thumb caps, and outer caps tilted sideways
-THUMBS = {"Blank_1.50u_flat": "Thumb_1.50u_convex", "Blank_2.00u_tilted": "Thumb_2.00u_convex_tilted"}
-OUTER = {"S201": -1, "S401": 1}  # which side is outward: left or right
-
-
-def pick(kind, key, file, turn):
-    """The cap file and rotation for one key in one set. The board itself uses the flat set."""
-    if kind in ("parts", "flat"):
-        return file, turn
-    folder, name = file.rsplit("/", 1)
-    if kind == "mixed":
-        for old, new in THUMBS.items():
-            if name == old + ".step":
-                return f"{folder}/thumb_convex/{new}.step", turn
-        if key in OUTER:
-            return f"{folder}/scooped/Blank_1.00u_col_tilted.step", pcbnew.VECTOR3D(0, 0, 0 if OUTER[key] == HIGH_SIDE else 180)
-    return f"{folder}/scooped/{name}", turn
-
-
-HIGH_SIDE = -1  # Blank_1.00u_col_tilted is high on -x
-
 board = boards.load(source)
 outlines = pcbnew.SHAPE_POLY_SET()
 board.GetBoardPolygonOutlines(outlines, False)
@@ -48,7 +27,7 @@ running = []
 for (half, name), area in areas.items():
     folder = f"{out}/{half}/models"
     os.makedirs(folder, exist_ok=True)
-    for kind in ("parts", "flat", "scooped", "mixed"):
+    for kind in ("parts", "plinth"):
         b = boards.load(source)
         for items in (list(b.GetFootprints()), list(b.GetTracks()), list(b.GetDrawings()), list(b.Zones())):
             for item in items:
@@ -58,8 +37,8 @@ for (half, name), area in areas.items():
             keep = []
             for m in f.Models():
                 if ("/keycaps/" in m.m_Filename) == (kind != "parts"):
-                    file, turn = pick(kind, f.GetReference(), m.m_Filename, m.m_Rotation)
-                    keep.append((file, m.m_Offset, turn, m.m_Scale))
+                    # copies, because clearing the list below frees the originals
+                    keep.append((m.m_Filename, *(pcbnew.VECTOR3D(v.x, v.y, v.z) for v in (m.m_Offset, m.m_Rotation, m.m_Scale))))
             f.Models().clear()
             for file, offset, rotation, scale in keep:
                 n = pcbnew.FP_3DMODEL()

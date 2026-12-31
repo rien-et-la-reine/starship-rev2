@@ -19,7 +19,7 @@ try {
     Invoke-Step $kicad @("$make/position.py", "$make/start", "$out/$s/m") | Out-Host
     Start-Job -Name $s -ArgumentList $freecad, "$make/parts.py", "$out/$s", $Fold -ScriptBlock {
       param($exe, $script, $dir, $fold)
-      & $exe $script $dir 'm' '6.2' "$fold"
+      & $exe $script $dir 'm' '3.2' "$fold"
       if ($LASTEXITCODE -ne 0) { throw "parts.py failed for $dir" }
     }
   }

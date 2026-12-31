@@ -1,0 +1,119 @@
+(footprint "Logo_star_tilde"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "The star and tilde from the rien+la_reine logo on their own, 4.8 mm wide, in bare metal. No net, no solder paste")
+	(tags "logo")
+	(property "Reference" "LOGO**"
+		(at 0 -3.6 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "af15b547-22d0-4611-9990-afabbdae4a1e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Logo_star_tilde"
+		(at 0 3.6 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "90e6ee9a-a675-4e10-b96a-2c605503ddd7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5fab249b-ed63-4cce-8475-13d8888211f7")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "fece465a-5fb2-49cb-9c81-f2bcb790aa1a")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "" smd custom
+		(at -1.281224 0.562993)
+		(size 0.300705 0.300705)
+		(layers "F.Cu" "F.Mask")
+		(solder_mask_margin 0)
+		(options
+			(clearance outline)
+			(anchor circle)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy -0.207153 -0.344749) (xy -0.086339 -0.318399) (xy 0.053004 -0.26251) (xy 0.145949 -0.206165)
+					(xy 0.257422 -0.111321) (xy 0.343685 -0.008733) (xy 0.402763 0.084212) (xy 0.447185 0.13061) (xy 0.508238 0.172146)
+					(xy 0.582579 0.19918) (xy 0.647656 0.206014) (xy 0.712656 0.199255) (xy 0.768394 0.181335) (xy 0.83347 0.143822)
+					(xy 0.893308 0.084212) (xy 0.917304 0.047004) (xy 0.938869 0.000531) (xy 0.956031 -0.092338) (xy 0.963549 -0.10221)
+					(xy 1.446651 -0.10221) (xy 1.455916 -0.092338) (xy 1.45022 0.000531) (xy 1.430325 0.102741) (xy 1.383776 0.232819)
+					(xy 1.328344 0.335029) (xy 1.251572 0.434353) (xy 1.158627 0.524413) (xy 1.084286 0.578554) (xy 0.982076 0.634442)
+					(xy 0.879868 0.672639) (xy 0.749789 0.700204) (xy 0.601184 0.703696) (xy 0.48971 0.690407) (xy 0.3875 0.663071)
+					(xy 0.27595 0.615686) (xy 0.173816 0.552356) (xy 0.07343 0.465106) (xy -0.006379 0.372161) (xy -0.065381 0.279291)
+					(xy -0.117017 0.223555) (xy -0.179284 0.181486) (xy -0.253625 0.154605) (xy -0.318626 0.147695)
+					(xy -0.383704 0.154909) (xy -0.43944 0.172981) (xy -0.504441 0.210798) (xy -0.563595 0.270027)
+					(xy -0.592299 0.316424) (xy -0.61918 0.390765) (xy -0.625179 0.446503) (xy -0.634519 0.456374)
+					(xy -1.117622 0.456374) (xy -1.124988 0.446503) (xy -1.12028 0.353633) (xy -1.083603 0.195686)
+					(xy -1.02536 0.065609) (xy -0.943654 -0.055205) (xy -0.820334 -0.177386) (xy -0.70886 -0.251575)
+					(xy -0.578782 -0.309362) (xy -0.436479 -0.34323) (xy -0.32789 -0.351886)
+				)
+				(width 0)
+				(fill yes)
+			)
+		)
+		(uuid "e8092a5a-0e89-4d58-9438-c81e97714d2d")
+	)
+	(pad "" smd custom
+		(at 1.507209 -0.387353)
+		(size 0.441946 0.441946)
+		(layers "F.Cu" "F.Mask")
+		(solder_mask_margin 0)
+		(options
+			(clearance outline)
+			(anchor circle)
+		)
+		(primitives
+			(gr_poly
+				(pts
+					(xy 0.21915 -0.32098) (xy 0.702254 -0.596247) (xy 0.732704 -0.554179) (xy 0.898775 -0.266155)
+					(xy 0.895814 -0.25689) (xy 0.878804 -0.245349) (xy 0.418026 0.02187) (xy 0.895814 0.300554)
+					(xy 0.899003 0.309894) (xy 0.732931 0.597917) (xy 0.702254 0.640214) (xy 0.21915 0.364947) (xy 0.217176 0.91381)
+					(xy 0.20981 0.925656) (xy -0.171462 0.923075) (xy -0.174424 0.374895) (xy -0.180347 0.364871) (xy -0.635657 0.628671)
+					(xy -0.663526 0.639228) (xy -0.854049 0.309894) (xy -0.849341 0.2982) (xy -0.372616 0.02187)
+					(xy -0.849341 -0.254385) (xy -0.853974 -0.266155) (xy -0.833395 -0.303288) (xy -0.663526 -0.59526)
+					(xy -0.635657 -0.584705) (xy -0.178601 -0.321891) (xy -0.174272 -0.331231) (xy -0.171235 -0.879336)
+					(xy 0.21338 -0.879336)
+				)
+				(width 0)
+				(fill yes)
+			)
+		)
+		(uuid "fd11f31f-1034-4b6a-a144-ba31b4b6e860")
+	)
+	(embedded_fonts no)
+)

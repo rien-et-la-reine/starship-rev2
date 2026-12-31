@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
 # Real parts, keycaps and feet at a given fold minus 40. KiCad's python: swing.py <half> -40 17 140
-# real parts, both keycap sets, through the whole swing
+# real parts and keycaps, through the whole swing
 import sys,json,numpy as np
 import os
 HERE=os.path.dirname(os.path.abspath(__file__));__file__=HERE+"/fit.py";S0=sys.argv[1];src=open(HERE+"/fit.py").read();exec(src[:src.index("T={n:")].replace("sys.argv[-1]",'"m"'))
 J=json.load(open(S0+"/m/joint.json"));ax,dv=np.array(J["axis"]),np.array(J["d"]);um,nm,ut,nt=[np.array(J[k]) for k in("um","nm","ut","nt")];sg=1 if np.cross(dv,ut)@nt<0 else -1
 def pts(g,R,t):
     P=[v for p,v,f,m in lg(f"{S0}/models/{g}_parts.glb") if tuple(round(x,3) for x in m.get("pbrMetallicRoughness",{}).get("baseColorFactor",[0]))[:3]!=(.604,.621,.692)]
-    for k in("flat","scooped","mixed"):P+=[v for p,v,f,m in lg(f"{S0}/models/{g}_{k}.glb")]
+    for k in("plinth",):P+=[v for p,v,f,m in lg(f"{S0}/models/{g}_{k}.glb")]
     return np.unique((np.vstack(P)@np.array(G[R]).T+G[t]).round(2),axis=0)
 A,B=pts("main","Rm","tm"),pts("thumb","Rt","tt");T={n:ls(f"{S0}/m/{n}.stl") for n in("main_tray","main_pcb","puck","leg","feet","thumb_tray","thumb_pcb")}
 def rot(P,a):

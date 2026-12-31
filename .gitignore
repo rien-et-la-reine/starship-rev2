@@ -18,9 +18,11 @@ art/unused/
 # Planning notes
 docs/
 
-# FreeCAD and Python leftovers
-*.FCBak
+# Python leftovers
 __pycache__/
+
+# Keycap tilt test, made by make_plinth.py --tests
+keycaps/Plinth_tilt_test_*.stl
 
 # Rev.3 planning files
 rev3*

@@ -22,7 +22,7 @@ def moved(shape, matrix):
 
 
 def to_origin(shape):
-    b = shape.BoundBox
+    b = shape.optimalBoundingBox(False)
     m = FreeCAD.Matrix()
     m.move(FreeCAD.Vector(-b.XMin, -b.YMin, -b.ZMin))
     return moved(shape, m)
@@ -49,7 +49,7 @@ def save(shape, name):
     text = re.sub(r"FILE_NAME\('[^']*','[^']*'", f"FILE_NAME('{name}','2026-01-01T00:00:00'", text, count=1)
     open(path, "w", encoding="utf8", newline="\n").write(text)
     back = Part.read(path)
-    b = back.BoundBox
+    b = back.optimalBoundingBox(False)
     if abs(back.Volume - shape.Volume) > 1e-3 * shape.Volume:
         raise SystemExit(f"{name} changed when saved")
     sizes[name] = (b.XLength, b.YLength, b.ZLength)
