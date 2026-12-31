@@ -1,0 +1,97 @@
+# Rev.2 base
+
+A printed base for Starship rev.2: a flat tray under each main board, and a hinged tray for the thumb.
+
+**Nothing here has been printed or tried yet, so use it at your own risk.** The parts have only been checked against 3D models, and some sizes in those, like the switch sockets and splitkb's puck, are estimates. Print and test one half before you print both. The base is provided as is, with no warranty.
+
+It was made with heavy use of Claude Opus 5.6 working from my original Rev.1 base with extensive manual review as well as some simulation testing. (basically I used AI to bypass running FreeCAD on my laptop because making a hinge assembly in a slideshow seemed like a pain)
+
+The thumb locks in three positions with one knob:
+
+| Position | Thumb fold | Tent | Leg |
+|---|---|---|---|
+| Typing | 57° | 15° | `Leg` |
+| Flat on the desk | 0° | 0° | `Flat_foot` |
+| Stowed | 180°, under the main tray | n/a | either one |
+
+## What to print
+
+The STEP files in this folder:
+
+| File | Quantity |
+|---|---|
+| `Main_tray_left`, `Main_tray_right` | 1 each |
+| `Thumb_tray_left`, `Thumb_tray_right` | 1 each |
+| `Leg` | 2 |
+| `Flat_foot` | 2 |
+| `Hinge_knob` | 2 |
+
+It's designed for MJF nylon (PA12) from a printing service. The plates are 3 mm thick (2.4 mm around the puck), and the walls around the nuts are at least 1.2 mm and mostly 1.5 mm or more. A few small edges are thinner, so you may still get a thin wall warning. The nut pockets and bolt holes are 0.4 to 0.6 mm oversize, because small holes tend to print tight in MJF. Other printers and materials haven't been considered, and again, this hasn't been ordered yet.
+
+## Hardware for both halves
+
+| Part | Quantity | Where |
+|---|---|---|
+| M4 x 50 hex-head bolt, full thread (DIN 933) | 2 | hinge, head sits in the printed knob |
+| M4 nut (DIN 934) | 2 | hinge, in the end of the barrel |
+| M3 x 20 socket-head bolt (DIN 912) | 2 | legs |
+| M3 x 8 hex-head bolt (DIN 933) | 2 | flat feet |
+| M3 nut (DIN 934) | 4 | 1 in each main tray, 1 in each leg |
+| M2 x 8 socket-head screw (DIN 912) | 8 | thumb boards, with the stabilizer plate (M2 x 6 without it) |
+| M2 x 12 socket-head screw (DIN 912) | 8 | main boards, while there is no puck |
+| M2 nut (DIN 934) | 16 | 8 thumb, 8 main (the main ones only without a puck) |
+| M2 washer, 5 x 0.3 mm (DIN 125) | 16 | 8 under the main spacers, 8 under the main nuts (those only without a puck) |
+| M2 spacer, 4 mm long, 4 to 5 mm wide, no thread | 8 | main boards |
+| M2 spacer, 1 mm long | 8 | thumb boards, under the stabilizer plate |
+| Stick-on rubber dome, about 11 x 5 mm (such as 3M SJ5303) | 12 | 4 fixed feet, 1 leg and 1 flat foot per half |
+| TRRS cable, 4-pole, right-angle at the thumb end | 2 | plug up to about 10 mm deep and 9 mm wide |
+
+The M2 screw heads can't be wider than 3.8 mm or taller than 2 mm. On the main boards they sit between switches and under the keycaps.
+
+All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge knob can touch the desk when the thumb is flat.
+
+**With splitkb tenting pucks:** use M2 x 8 on the main boards instead of M2 x 12, and leave out the 8 nuts and 8 washers under the main trays. splitkb advises no more than 3 mm of thread in the puck, and this gives 2.1 mm. The 4 mm screws that come with the puck are too short here.
+
+**Tools:** 1.5 mm and 2.5 mm hex keys (the 2.5 mm one with at least 15 mm of reach), a 4 mm spanner or nut driver, tweezers, superglue, isopropyl alcohol and calipers.
+
+## Putting it together
+
+- Glue the M3 nut into each main tray before the board goes on, with the glue kept out of the threads. Nothing else holds it while the leg is off.
+- Main board, from the top: M2 x 12 screw, board, 4 mm spacer, washer, tray, washer, nut. The keycaps have to be off to reach the screws.
+- Thumb board, from the top: M2 x 8 screw, stabilizer plate, 1 mm spacer, board, tray. The nuts slide into the tray's posts from the side.
+- Hinge: glue the bolt's head into the knob, and put the M4 nut in the open end of the main tray's barrel. The bolt goes in from the front.
+- Fit the bolts in the legs and flat feet before you stick their domes on, because the dome covers the bolt.
+- To fold the thumb, loosen the knob, slide the thumb about 1.6 mm towards you along the hinge, turn it, then slide it back and tighten. The plug clears the trays when stowed, so the cable can stay in if it has enough slack.
+- Don't carry the keyboard or lean on it by the thumb. The hinge teeth are the weakest part. By a rough simulation they'd break at about 2 to 3 kg of push on the outer thumb key.
+
+## Another typing angle
+
+The hinge teeth are on the main tray, so another angle only needs a new thumb tray and leg. The fold can be 34° to 57°, and the tent follows it: 34° gives 9.6°, 41° gives 11.3° and 50° gives 13.5°. The script needs [KiCad](https://www.kicad.org) 10 and [FreeCAD](https://www.freecad.org) 1.0, and has only been run on Windows. From the repo's folder in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File base\make\build.ps1 -Fold 41
+```
+
+That adds `Thumb_tray_left_fold41`, `Thumb_tray_right_fold41` and `Leg_fold41`, and leaves the other files alone.
+
+## Changing it
+
+`make/build.ps1` redraws everything from the board file, so run it again without `-Fold` if the outlines, holes or screws move.
+
+| What | Where |
+|---|---|
+| Thumb distance from the fold | `OUT` in `make/position.py` |
+| Thumb feet, as distance along the fold | `FTS` in `make/parts.py` |
+| Tooth width | `TW` in `make/parts.py`. At 30° the teeth and the walls between notches are equally strong |
+| Gap when stowed | the `6.2` in `make/build.ps1` |
+| Knob length and mark height | `KL` and `MH` in `make/parts.py` |
+| Knob pattern | The place and angle of each star and tilde are in `make/start/marks.json`. Keep the tildes apart so two of them never read as SS, and keep the lines and gaps at 0.8 mm or more, which is JLC3DP's minimum detail for MJF |
+| Room around the nuts and hinge bolt | `M4_NUT`, `M4_HEAD`, `M3_NUT`, `M2_NUT` and `BORE` in `make/parts.py` |
+
+All of these change the main tray, except the knob's settings, `M4_HEAD` and `M2_NUT`. `make/start` holds the hinge line and board positions that everything is measured from.
+
+The build stops if a part is broken, loose or too close to the puck. For the full checks, first run `make/export_models.py base/out` with KiCad's python, then the scripts in `make/checks`. Each one says at the top how to run it, and a half is `base/out/L` or `base/out/R`. `make/checks/strength` has rough stress estimates, which leave out friction, creep, drops and print flaws.
+
+## License
+
+Everything in this folder (the models, scripts and text) is Copyright 2026 Harsh Patel and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The star and tilde on the knob are outlines from [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) Bold, which is under the SIL OFL 1.1. You can share and change it, including commercially, if you give credit and share your version under the same license. The full text is in [LICENSE.txt](LICENSE.txt).

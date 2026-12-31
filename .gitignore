@@ -9,5 +9,18 @@ _autosave-*
 fp-info-cache
 ~*
 
+# Working files from building the base
+base/out/
+
+# Artwork that was tried and not used
+art/unused/
+
+# Planning notes
+docs/
+
+# FreeCAD and Python leftovers
+*.FCBak
+__pycache__/
+
 # Rev.3 planning files
 rev3*
