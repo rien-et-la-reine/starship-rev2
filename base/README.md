@@ -2,7 +2,7 @@
 
 A printed base for Starship rev.2: a flat tray under each main board, and a hinged tray for the thumb.
 
-**Nothing here has been printed or tried yet, so use it at your own risk.** The parts have only been checked against 3D models, and some sizes in those, like the switch sockets and splitkb's puck, are estimates. Print and test one half before you print both. The base is provided as is, with no warranty.
+**Nothing here has been printed or tried yet, so use it at your own risk.** The parts have only been checked against 3D models, and some of those are estimates. Print and test one half before you print both. The base is provided as is, with no warranty.
 
 It was made with heavy use of Claude Opus 5.6 working from my original Rev.1 base with extensive manual review as well as some simulation testing. (basically I used AI to bypass running FreeCAD on my laptop because making a hinge assembly in a slideshow seemed like a pain)
 
@@ -26,7 +26,7 @@ The STEP files in this folder:
 | `Flat_foot` | 2 |
 | `Hinge_knob` | 2 |
 
-It's designed for MJF nylon (PA12) from a printing service. The plates are 4.5 mm thick (2.4 mm around the puck), and the walls around the nuts are at least 1.2 mm and mostly 1.5 mm or more. A few small edges are thinner, so you may still get a thin wall warning. The nut pockets and bolt holes are 0.4 to 0.6 mm oversize, because small holes tend to print tight in MJF. Other printers and materials haven't been considered, and again, this hasn't been ordered yet.
+It's designed for MJF nylon (PA12) from a printing service, and other printers and materials haven't been considered. The thinnest walls are 1.2 mm, so you may get a thin wall warning.
 
 ## Hardware for both halves
 
@@ -46,11 +46,11 @@ It's designed for MJF nylon (PA12) from a printing service. The plates are 4.5 m
 | Stick-on rubber dome, 11.2 x 5.1 mm (such as 3M SJ5003) | 12 | 4 fixed feet, 1 leg and 1 flat foot per half |
 | TRRS cable, 4-pole, right-angle at the thumb end | 2 | plug that sticks out of the jack by up to about 12 mm, and up to 9 mm wide |
 
-The M2 screw heads can't be wider than 3.8 mm or taller than 2 mm. On the main boards they sit between switches and under the keycaps, with only about 0.35 mm to the nearest switch, so measure yours: heads with ridged sides can be close to 4 mm wide.
+The M2 screw heads can't be wider than 3.8 mm or taller than 2 mm, because they sit right beside the switches. Heads with ridged sides can be close to 4 mm, so measure yours.
 
-All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge knob can touch the desk when the thumb is flat. They also need to be round, close to half a ball, and no wider than about 11.4 mm to fit the cups in the feet and legs, which are 11.6 mm inside. 3M allows its domes to be 0.5 mm over or under size, so measure yours before you order the prints. If they're wider, raise `CUP_ROOM` (see [Changing it](#changing-it)). The thumb feet lean 22° outwards so their domes sit straighter on the desk when tented, and that means they rest on the side of the dome when flat.
+All 12 domes need to be the same height, at least 4.6 mm tall and no wider than about 11.4 mm. 3M allows its domes to be 0.5 mm over or under size, so measure yours before you order the prints. If they're wider, raise `CUP_ROOM` (see [Changing it](#changing-it)).
 
-**With splitkb tenting pucks:** use M2 x 8 on the main boards instead of M2 x 12, and leave out the 8 nuts and 8 washers under the main trays. splitkb advises no more than 3 mm of thread in the puck, and this gives 2.1 mm. The 4 mm screws that come with the puck are too short here.
+**With splitkb tenting pucks:** use M2 x 8 on the main boards instead of M2 x 12, and leave out the 8 nuts and 8 washers under the main trays. The 4 mm screws that come with the puck are too short here.
 
 **Tools:** 1.5 mm and 2.5 mm hex keys (the 2.5 mm one with at least 18 mm of reach), a 4 mm spanner or nut driver, tweezers, superglue, isopropyl alcohol and calipers.
 
@@ -61,9 +61,9 @@ All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge k
 - Thumb board, from the top: M2 x 8 screw, stabilizer plate, 1 mm spacer, board, tray. The nuts slide into the tray's posts from the side.
 - Hinge: glue the bolt's head into the knob, and put the M4 nut in the open end of the main tray's barrel. The bolt goes in from the front.
 - Fit the bolts in the legs and flat feet before you stick their domes on, because the dome covers the bolt.
-- Every foot and leg ends in a shallow cup for its dome. On the trays, push each dome against the side of the cup nearest the hinge when you stick it on. When tented, the desk pushes the domes that way, so the cup's wall holds them instead of the glue.
-- The domes stick best if you wipe the cups with isopropyl alcohol first, press the domes in firmly and leave them for up to 3 days before folding or carrying the base. 3M doesn't list nylon among the plastics it tested. The SJ5003 has a rubber glue that gripped difficult plastics better in 3M's tests than the clear SJ5303, but it weakens in heat, so don't leave the keyboard in a hot car.
-- To fold the thumb, loosen the knob, slide the thumb about 1.6 mm towards you along the hinge, turn it, then slide it back and tighten. The plug clears the trays when stowed, so the cable can stay in if it has enough slack.
+- On the trays, push each dome against the side of its cup nearest the hinge when you stick it on. The desk pushes it that way when tented, so the cup holds it and not just the glue.
+- Wipe the cups with isopropyl alcohol first, press the domes in firmly and give the glue up to 3 days. It weakens in heat, so don't leave the keyboard in a hot car.
+- To fold the thumb, loosen the knob, slide the thumb about 1.6 mm towards you along the hinge, turn it, then slide it back and tighten. The cable can stay plugged in if it has enough slack.
 - Don't carry the keyboard or lean on it by the thumb. The hinge teeth are the weakest part. By a rough simulation they'd break at about 2 to 3 kg of push on the outer thumb key.
 
 ## Another typing angle
@@ -74,7 +74,7 @@ The hinge teeth are on the main tray, so another angle only needs a new thumb tr
 python base/make/build.py --fold 41
 ```
 
-On macOS and Linux the command may be `python3`. The script has only been run on Windows so far. If it can't find KiCad's or FreeCAD's own Python, give the path with `--kicad-python` or `--freecad-python`.
+It has only been run on Windows so far. If it can't find KiCad's or FreeCAD's own Python, give the path with `--kicad-python` or `--freecad-python`.
 
 That adds `Thumb_tray_left_fold41`, `Thumb_tray_right_fold41` and `Leg_fold41`, and leaves the other files alone.
 
@@ -92,13 +92,13 @@ Every size is in `make/sizes.py`, with a note on what it does. These are the one
 | Cups for the domes | `CUP_DEPTH`, `CUP_WALL`, `CUP_ROOM` | They also set how wide the feet are |
 | Tooth width | `TOOTH_WIDTH` | At 30° the teeth and the walls between notches are equally strong |
 | Barrel fillet | `BARREL_FILLET` | Above 5 mm it runs over a notch and leaves a razor-thin wall |
-| Room around the nuts and hinge bolt | `M4_NUT`, `M4_HEAD`, `M3_NUT`, `M2_NUT`, `HINGE_BORE` | Keep the pockets narrower than their nuts' corners, or the nuts will turn |
+| Room around the nuts and hinge bolt | `M4_NUT`, `M4_HEAD`, `M3_NUT`, `M2_NUT`, `HINGE_BORE` | Keep the pockets narrower than their nuts' corners, or the nuts can turn |
 
 Two things are elsewhere. `OUT` in `make/position.py` is the thumb's distance from the fold. The place and angle of each star and tilde on the knob are in `make/start/marks.json`. Keep the tildes apart so two of them never read as SS, and keep the lines and gaps at 0.8 mm or more, which is JLC3DP's minimum detail for MJF.
 
 All of these change the main tray, except the knob's settings, `M4_HEAD` and `M2_NUT`. `make/start/pose.json` holds the hinge line and board positions that everything is measured from.
 
-The build stops if a part is broken, loose or too close to the puck. For the full checks, first run `make/export_models.py base/out` with KiCad's python, then the scripts in `make/checks`. Each one says at the top how to run it, and a half is `base/out/L` or `base/out/R`. `make/checks/strength` has rough stress estimates, which leave out friction, creep, drops and print flaws.
+The build stops if a part is broken or doesn't fit. For the full checks, run `make/export_models.py base/out` with KiCad's Python, then the scripts in `make/checks`, which say at the top how to run them. The ones in `make/checks/strength` are rough estimates.
 
 ## License
 

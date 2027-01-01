@@ -51,7 +51,7 @@ def find_python(program, given):
             return usual[program]
         sys.exit(f"Can't find {program}'s Python at {usual[program]}. "
                  f"Give its path with --{program.lower()}-python or {variable}.")
-    return shutil.which("python3") or sys.executable  # Linux packages add both programs to the system's Python
+    return shutil.which("python3") or sys.executable  # on Linux, packaged versions should work from the system's Python (not tried)
 
 
 def run(python, script, *arguments):

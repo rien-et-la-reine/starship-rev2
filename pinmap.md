@@ -1,7 +1,7 @@
 # Starship rev.2 pin map
 
-One GPIO per key, switch to ground, no diodes. Read back from the finished copper, not from the net names.
-The controllers sit on the front with the component side facing the board. Rev.1 had them component side up, so its pin numbers don't apply here.
+One GPIO per key, switch to ground, no diodes. Rev.1's pin numbers don't apply here. The firmware that uses these pins is in [zmk-starship-rev2](https://github.com/rien-et-la-reine/zmk-starship-rev2).
+
 Legends are the keymap's base layer. Switch numbers are the ones in `starship.kicad_sch`: 2xx left main, 3xx left thumb, 4xx right main, 5xx right thumb.
 Numbers in the last column are ZMK `&pro_micro` pins (checked against ZMK v0.3, the version the firmware uses).
 
@@ -62,64 +62,8 @@ Numbers in the last column are ZMK `&pro_micro` pins (checked against ZMK v0.3, 
 
 ## Battery port
 
-- Fit the connector on the top face with its slots facing up, on both halves. That is how the left rev.1 half is built.
+- Fit the connector on the top face with its slots facing up, on both halves.
 - The + pad is the upper one (controller side) on the left half and the lower one (P side) on the right half. Both boards mark + beside its pad.
-- The connector on the right rev.1 half is soldered upside down, which suited the first rev.1 file. Rev.2 uses the corrected pads, so copying that would reverse the battery.
-- In the schematic, pin 1 of the battery connector is - and pin 2 is +. That is KiCad's numbering, and the pads themselves have not moved.
+- Don't copy the right rev.1 half, where the connector is soldered upside down. On rev.2 that would reverse the battery.
+- In the schematic, pin 1 is - and pin 2 is +.
 - Check polarity at the pads with a meter before fitting the controller.
-
-## Scan pins for ZMK
-
-Same order as the tables above. This is only the pin list. The full shield and keymap are in [zmk-starship-rev2](https://github.com/rien-et-la-reine/zmk-starship-rev2), and haven't been tested on real boards yet.
-
-`starship_rev2_left.overlay`
-```dts
-&kscan0 {
-	input-gpios
-		= <&pro_micro 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* W */
-		, <&pro_micro 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* E */
-		, <&pro_micro 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* R */
-		, <&pro_micro 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* T */
-		, <&pro_micro 15 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* Q */
-		, <&pro_micro 21 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* S */
-		, <&pro_micro 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* D */
-		, <&pro_micro 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* F */
-		, <&pro_micro 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* G */
-		, <&pro_micro 20 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* - _ */
-		, <&pro_micro 18 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* A */
-		, <&pro_micro 14 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* X */
-		, <&pro_micro 16 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* C */
-		, <&pro_micro 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* V */
-		, <&pro_micro 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* B */
-		, <&pro_micro 19 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* Z */
-		, <&pro_micro 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* Space */
-		, <&pro_micro 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* Tab */
-		;
-};
-```
-
-`starship_rev2_right.overlay`
-```dts
-&kscan0 {
-	input-gpios
-		= <&pro_micro 21 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* Y */
-		, <&pro_micro 18 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* U */
-		, <&pro_micro 20 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* I */
-		, <&pro_micro 16 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* O */
-		, <&pro_micro 14 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* H */
-		, <&pro_micro 15 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* J */
-		, <&pro_micro 10 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* K */
-		, <&pro_micro 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* L */
-		, <&pro_micro 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* P */
-		, <&pro_micro 19 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* N */
-		, <&pro_micro 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* M */
-		, <&pro_micro 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* , */
-		, <&pro_micro 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* . */
-		, <&pro_micro 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* ; */
-		, <&pro_micro 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* ' */
-		, <&pro_micro 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* / */
-		, <&pro_micro 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* Backspace */
-		, <&pro_micro 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>	/* Enter */
-		;
-};
-```

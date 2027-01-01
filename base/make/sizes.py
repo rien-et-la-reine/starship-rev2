@@ -30,9 +30,9 @@ KNOB_LENGTH = 11.5
 KNOB_RADIUS = 6.25          # outside of the marks
 MARK_HEIGHT = 0.8
 
-# room around the hardware. MJF nylon prints small holes tight. Each nut pocket, measured across its flats, stays
-# narrower than its nut's corners (8.1, 6.35 and 4.6), so the nut still can't turn
-M4_NUT, M4_HEAD, M3_NUT, M2_NUT = 7.5, 7.4, 5.95, 4.4
+# room around the hardware. MJF nylon prints small holes tight. These are across the flats. A nut can't turn in a pocket that's
+# narrower than its corners, which DIN 934 lets be as small as 7.74 (M4), 6.01 (M3) and 4.32 (M2)
+M4_NUT, M4_HEAD, M3_NUT, M2_NUT = 7.5, 7.4, 5.95, 4.25
 HINGE_BORE = 4.6
 
 # domes: 3M Bumpon SJ5003. Each sits in a cup at the end of a foot

@@ -39,14 +39,14 @@ terms of the sources themselves.
   that model is included.
 
 - Stabilizer (Kailh CPG1353G24D01, also sold as Chosfox Cross-Core): an ESTIMATE.
-  Kailh publishes no drawing. Only sizes were taken from these sources: Chosfox's
+  No drawing from Kailh could be found. Only sizes were taken from these sources: Chosfox's
   product photos (corrected for camera angle and perspective, scaled by the 24 mm
   stem spacing), hand measurements in the notes of github.com/hringdrifi/skjar
   (CC BY-SA 4.0), and Keebio's cutouts (MIT). The stem height is set to match the
   Choc v2 switch. No photo, model or drawing is included.
   Likely error: about 0.1 mm for the outline, 0.2 mm for heights and depths, more
-  for the wire height (0.4 mm), inner walls and clips. Shown at rest, fits a
-  1.2 mm plate on 1 mm spacers. Measure a real one before relying on it.
+  for the wire height (0.4 mm), inner walls and clips. Shown at rest, drawn to
+  fit a 1.2 mm plate on 1 mm spacers, which is not a figure from Kailh. Measure a real one before relying on it.
 
 Product names belong to their owners. CC0 does not cover trademarks, patents or
 other people's design rights.
