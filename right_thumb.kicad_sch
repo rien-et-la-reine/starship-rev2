@@ -4,7 +4,7 @@
 	(generator_version "10.0")
 	(uuid "6ea98b0d-77ca-5dc1-ad68-32d0f96de438")
 	(paper "A5")
-	(title_block (title "Starship: Right Thumb Board") (date "2026-12-28") (rev "2") (company "rien+la_reine;"))
+	(title_block (title "Starship: Right Thumb Board") (date "2026-12-31") (rev "2") (company "rien+la_reine;"))
 	(lib_symbols
 	(symbol "Connector_Audio:AudioJack4"
 		(exclude_from_sim no)

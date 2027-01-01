@@ -48,11 +48,11 @@ It's designed for MJF nylon (PA12) from a printing service. The plates are 4.5 m
 
 The M2 screw heads can't be wider than 3.8 mm or taller than 2 mm. On the main boards they sit between switches and under the keycaps, with only about 0.35 mm to the nearest switch, so measure yours: heads with ridged sides can be close to 4 mm wide.
 
-All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge knob can touch the desk when the thumb is flat. They also need to be round, close to half a ball, and no wider than about 11.4 mm to fit the cups in the feet and legs, which are 11.6 mm inside. 3M allows its domes to be 0.5 mm over or under size, so measure yours before you order the prints. If they're wider, raise `LIPR` (see [Changing it](#changing-it)). The thumb feet lean 22° outwards so their domes sit straighter on the desk when tented, and that means they rest on the side of the dome when flat.
+All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge knob can touch the desk when the thumb is flat. They also need to be round, close to half a ball, and no wider than about 11.4 mm to fit the cups in the feet and legs, which are 11.6 mm inside. 3M allows its domes to be 0.5 mm over or under size, so measure yours before you order the prints. If they're wider, raise `CUP_ROOM` (see [Changing it](#changing-it)). The thumb feet lean 22° outwards so their domes sit straighter on the desk when tented, and that means they rest on the side of the dome when flat.
 
 **With splitkb tenting pucks:** use M2 x 8 on the main boards instead of M2 x 12, and leave out the 8 nuts and 8 washers under the main trays. splitkb advises no more than 3 mm of thread in the puck, and this gives 2.1 mm. The 4 mm screws that come with the puck are too short here.
 
-**Tools:** 1.5 mm and 2.5 mm hex keys (the 2.5 mm one with at least 15 mm of reach), a 4 mm spanner or nut driver, tweezers, superglue, isopropyl alcohol and calipers.
+**Tools:** 1.5 mm and 2.5 mm hex keys (the 2.5 mm one with at least 18 mm of reach), a 4 mm spanner or nut driver, tweezers, superglue, isopropyl alcohol and calipers.
 
 ## Putting it together
 

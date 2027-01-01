@@ -11,7 +11,7 @@ from shapes import Part, vec
 
 # these move with the thumb, and the hinge bolt and knob turn in place
 ON_THUMB = {"thumb_tray", "thumb_pcb", "thumb_domes", "nuts_t", "heads_thumb"}
-# never fitted at the same time: the leg or the flat foot, and the charging puck or the nuts in its place
+# never fitted at the same time: the leg or the flat foot, and the tenting puck or the nuts in its place
 EITHER_OR = [({"leg", "leg_bolt", "leg_dome"}, {"leg_flat", "bolt_flat", "dome_flat"}), ({"puck"}, {"nuts"})]
 
 half = Half(sys.argv[1])

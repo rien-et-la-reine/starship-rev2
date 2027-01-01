@@ -58,7 +58,7 @@ LEG_RADIUS = 10.0           # at the top. It tapers down to its dome
 LEG_BOLT = 20.0
 LEG_NUT_FLOOR, LEG_NUT_HEIGHT = 2.0, 2.4
 
-# wireless charging puck
+# splitkb tenting puck
 PUCK_RADIUS, PUCK_HEIGHT = 20.55, 6.6
 PUCK_WEB = 2.4              # tray left under the puck
 PUCK_POSTS = [(19.05, 0), (-19.05, 0), (0, 19.05), (0, -19.05)]     # from its centre

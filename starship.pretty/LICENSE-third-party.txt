@@ -1,4 +1,4 @@
-TRRS-PJ-320A.kicad_mod, from https://github.com/keebio/Keebio-Parts.pretty (pads renamed, 3D model link removed)
+TRRS-PJ-320A.kicad_mod, from https://github.com/keebio/Keebio-Parts.pretty (pads renamed, courtyard added, 3D model replaced with this project's own)
 Choc_v2_Hotswap_2.00u.kicad_mod: only the two stabilizer cutouts, sizes from Kailh-Choc-V2-2u-Stabilizer-CPG1353G24D01-Cutout.kicad_mod in the same library
 
 MIT License

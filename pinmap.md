@@ -3,7 +3,7 @@
 One GPIO per key, switch to ground, no diodes. Read back from the finished copper, not from the net names.
 The controllers sit on the front with the component side facing the board. Rev.1 had them component side up, so its pin numbers don't apply here.
 Legends are the keymap's base layer. Switch numbers are the ones in `starship.kicad_sch`: 2xx left main, 3xx left thumb, 4xx right main, 5xx right thumb.
-Numbers in the last column are ZMK `&pro_micro` pins (checked against ZMK v0.2, the version the rev.1 config uses).
+Numbers in the last column are ZMK `&pro_micro` pins (checked against ZMK v0.3, the version the firmware uses).
 
 ## Left half
 
@@ -72,7 +72,7 @@ Numbers in the last column are ZMK `&pro_micro` pins (checked against ZMK v0.2, 
 
 Same order as the tables above. This is only the pin list. The full shield and keymap are in [zmk-starship-rev2](https://github.com/rien-et-la-reine/zmk-starship-rev2), and haven't been tested on real boards yet.
 
-`starship_left.overlay`
+`starship_rev2_left.overlay`
 ```dts
 &kscan0 {
 	input-gpios
@@ -98,7 +98,7 @@ Same order as the tables above. This is only the pin list. The full shield and k
 };
 ```
 
-`starship_right.overlay`
+`starship_rev2_right.overlay`
 ```dts
 &kscan0 {
 	input-gpios
