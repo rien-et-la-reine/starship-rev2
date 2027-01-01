@@ -10,7 +10,7 @@ The thumb locks in three positions with one knob:
 
 | Position | Thumb fold | Tent | Leg |
 |---|---|---|---|
-| Typing | 57° | 15° | `Leg` |
+| Typing | 57° | 15.6° | `Leg` |
 | Flat on the desk | 0° | 0° | `Flat_foot` |
 | Stowed | 180°, under the main tray | n/a | either one |
 
@@ -68,37 +68,38 @@ All 12 domes need to be the same height and at least 4.6 mm tall, or the hinge k
 
 ## Another typing angle
 
-The hinge teeth are on the main tray, so another angle only needs a new thumb tray and leg. The fold can be 34° to 57°, and the tent follows it: 34° gives 9.6°, 41° gives 11.3° and 50° gives 13.5°. The script needs [KiCad](https://www.kicad.org) 10 and [FreeCAD](https://www.freecad.org) 1.0, and has only been run on Windows. From the repo's folder in PowerShell:
+The hinge teeth are on the main tray, so another angle only needs a new thumb tray and leg. The fold can be 34° to 57°, and the tent follows it: 34° gives 9.9°, 41° gives 11.8° and 50° gives 14.0°. The script needs Python 3.9 or newer, [KiCad](https://www.kicad.org) 10 and [FreeCAD](https://www.freecad.org) 1.0. From the repo's folder:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File base\make\build.ps1 -Fold 41
 ```
+python base/make/build.py --fold 41
+```
+
+On macOS and Linux the command may be `python3`. The script has only been run on Windows so far. If it can't find KiCad's or FreeCAD's own Python, give the path with `--kicad-python` or `--freecad-python`.
 
 That adds `Thumb_tray_left_fold41`, `Thumb_tray_right_fold41` and `Leg_fold41`, and leaves the other files alone.
 
 ## Changing it
 
-`make/build.ps1` redraws everything from the board file, so run it again without `-Fold` if the outlines, holes or screws move.
+`make/build.py` redraws everything from the board file, so run it again without `--fold` if the outlines, holes or screws move.
 
-| What | Where |
-|---|---|
-| Thumb distance from the fold | `OUT` in `make/position.py` |
-| Outer feet and the tray corners above them | `RO` in `make/parts.py`, their shared radius. The board's own corners are 0.5 mm less |
-| Thumb feet, as distance along the fold | `FTS` in `make/parts.py` |
-| How far the thumb feet lean outwards | `LEAN` in `make/parts.py` |
-| Cups for the domes | `LIP` (depth), `LIPW` (wall) and `LIPR` (room around the dome) in `make/parts.py`. They also set how wide the feet are |
-| Rounding where the feet and legs meet the trays | `FIL` in `make/parts.py`, and `FILT` for the leaning thumb feet |
-| Tooth width | `TW` in `make/parts.py`. At 30° the teeth and the walls between notches are equally strong |
-| Gap when stowed | the `3.2` in `make/build.ps1` |
-| Plate thickness | `T` in `make/parts.py`. Plates grow downwards, so take twice the extra thickness off the gap when stowed |
-| Knob length and mark height | `KL` and `MH` in `make/parts.py` |
-| Knob pattern | The place and angle of each star and tilde are in `make/start/marks.json`. Keep the tildes apart so two of them never read as SS, and keep the lines and gaps at 0.8 mm or more, which is JLC3DP's minimum detail for MJF |
-| Room around the nuts and hinge bolt | `M4_NUT`, `M4_HEAD`, `M3_NUT`, `M2_NUT` and `BORE` in `make/parts.py` |
+Every size is in `make/sizes.py`, with a note on what it does. These are the ones with a catch:
 
-All of these change the main tray, except the knob's settings, `M4_HEAD` and `M2_NUT`. `make/start` holds the hinge line and board positions that everything is measured from.
+| What | Setting | The catch |
+|---|---|---|
+| Plate thickness | `PLATE` | Plates grow downwards, so take twice the extra thickness off `STOWED_GAP` |
+| Outer feet | `CORNER` | They share the main board's rounded corners, so this has to be that radius plus `OVERHANG` |
+| Thumb feet | `THUMB_CORNER_FOOT`, `THUMB_FAR_FOOT` | Moving the corner foot changes the tent and the leg's length. The far foot's distance from the fold is worked out so that the keyboard can't rock |
+| Cups for the domes | `CUP_DEPTH`, `CUP_WALL`, `CUP_ROOM` | They also set how wide the feet are |
+| Tooth width | `TOOTH_WIDTH` | At 30° the teeth and the walls between notches are equally strong |
+| Barrel fillet | `BARREL_FILLET` | Above 5 mm it runs over a notch and leaves a razor-thin wall |
+| Room around the nuts and hinge bolt | `M4_NUT`, `M4_HEAD`, `M3_NUT`, `M2_NUT`, `HINGE_BORE` | Keep the pockets narrower than their nuts' corners, or the nuts will turn |
+
+Two things are elsewhere. `OUT` in `make/position.py` is the thumb's distance from the fold. The place and angle of each star and tilde on the knob are in `make/start/marks.json`. Keep the tildes apart so two of them never read as SS, and keep the lines and gaps at 0.8 mm or more, which is JLC3DP's minimum detail for MJF.
+
+All of these change the main tray, except the knob's settings, `M4_HEAD` and `M2_NUT`. `make/start/pose.json` holds the hinge line and board positions that everything is measured from.
 
 The build stops if a part is broken, loose or too close to the puck. For the full checks, first run `make/export_models.py base/out` with KiCad's python, then the scripts in `make/checks`. Each one says at the top how to run it, and a half is `base/out/L` or `base/out/R`. `make/checks/strength` has rough stress estimates, which leave out friction, creep, drops and print flaws.
 
 ## License
 
-Everything in this folder (the models, scripts and text) is Copyright 2026 Harsh Patel and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The star and tilde on the knob are outlines from [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) Bold, which is under the SIL OFL 1.1. You can share and change it, including commercially, if you give credit and share your version under the same license. The full text is in [LICENSE.txt](LICENSE.txt).
+Everything in this folder (the models, scripts and text) is Copyright 2026 Harsh Patel and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The star and tilde on the knob are drawn after the ones in [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) Bold, which is under the SIL OFL 1.1. You can share and change it, including commercially, if you give credit and share your version under the same license. The full text is in [LICENSE.txt](LICENSE.txt).

@@ -1,20 +1,34 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
-# Do any two parts overlap at the typing angle? FreeCAD's python: overlaps.py <half>
-import sys,itertools
-sys.path.append("C:/Program Files/FreeCAD 1.0/bin")
-import FreeCAD,Part
-D=sys.argv[1]+"/m/";R=lambda n:Part.read(D+n+".brep");S={}
-import json,numpy as np
-J=json.load(open(D+"joint.json"));a_=J["pos"]["normal"]["turn"]*(1 if np.cross(J["d"],J["ut"])@np.array(J["nt"])<0 else -1);V=lambda p:FreeCAD.Vector(*p)
-TH={"thumb_tray","thumb_pcb","nuts_t"}   # these swing with the thumb; everything is drawn at 40 degrees, so turn them to the typing angle
-def at(n,o):
-    s=S[n]
-    if n in TH and o not in TH and o!="feet":s=s.copy();s.rotate(V(J["axis"]),V(J["d"]),a_)
-    return s
-P="puck/main_tray puck/thumb_tray puck/main_pcb puck/spacers nuts/main_tray spacers/main_tray main_tray/main_pcb main_tray/thumb_pcb leg/main_tray leg_flat/main_tray bolt_flat/leg_flat bolt_flat/main_tray bolt_flat/mag_tray mag_tray/main_tray mag_leg/leg mag_leg/main_tray feet/thumb_tray feet/main_tray leg/thumb_tray nuts_t/thumb_tray thumb_tray/thumb_pcb thumb_tray/main_pcb main_tray/thumb_tray screw/knob knob/thumb_tray knob/main_tray knob/main_pcb knob/thumb_pcb screw/m3nut screw/main_tray screw/thumb_tray screw/thumb_pcb m3nut/main_tray dome_flat/bolt_flat dome_flat/leg_flat".split();bad=[]
-for p in P:
-    a,b=p.split("/")
-    for n in(a,b):S.setdefault(n,R(n))
-    v=sum(x.common(y).Volume for x in at(a,b).Solids for y in at(b,a).Solids if x.BoundBox.intersect(y.BoundBox))
-    if v>.02:bad.append((p,round(v,2)))
-print(len(P),"pairs, overlapping:",bad or "none")
+"""Do any two parts overlap at the typing fold? Tests every pair. FreeCAD's Python: overlaps.py <half>"""
+import glob
+import itertools
+import os
+import sys
+
+from common import Half  # comes first, because it lets Python find the next one
+
+from shapes import Part, vec
+
+# these move with the thumb, and the hinge bolt and knob turn in place
+ON_THUMB = {"thumb_tray", "thumb_pcb", "thumb_domes", "nuts_t", "heads_thumb"}
+# never fitted at the same time: the leg or the flat foot, and the charging puck or the nuts in its place
+EITHER_OR = [({"leg", "leg_bolt", "leg_dome"}, {"leg_flat", "bolt_flat", "dome_flat"}), ({"puck"}, {"nuts"})]
+
+half = Half(sys.argv[1])
+parts = {}
+for path in sorted(glob.glob(f"{half.folder}/m/*.brep")):
+    name = os.path.basename(path)[:-5]
+    shape = Part.read(path)
+    if name in ON_THUMB:
+        shape.rotate(vec(half.joint["axis"]), vec(half.joint["along"]), half.sign * (half.typing_fold - half.joint["fold"]))
+    parts[name] = shape.Solids
+
+pairs = [(a, b) for a, b in itertools.combinations(parts, 2)
+         if not any((a in one and b in other) or (a in other and b in one) for one, other in EITHER_OR)]
+overlapping = {}
+for a, b in pairs:
+    volume = sum(x.common(y).Volume for x in parts[a] for y in parts[b] if x.BoundBox.intersect(y.BoundBox))
+    if volume > 0.02:
+        overlapping[f"{a} and {b}"] = round(volume, 2)
+print(len(pairs), "pairs, overlapping by mm3:", overlapping or "none")
+sys.exit(bool(overlapping))

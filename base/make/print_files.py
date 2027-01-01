@@ -3,11 +3,12 @@
 # FreeCAD's python: print_files.py <output folder> <folder to save in> [ending for the parts that depend on the typing fold]
 import json, os, re, sys
 
-FREECAD = "C:/Program Files/FreeCAD 1.0"
-sys.path += [FREECAD + "/bin", FREECAD + "/lib"]
+import find_freecad  # has to come before FreeCAD
 import FreeCAD
 import Part
-import numpy as np
+
+from geometry import nearest_rotation
+from shapes import placement, specks
 
 out, dest = sys.argv[1:3]
 ending = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -30,10 +31,7 @@ def to_origin(shape):
 
 def lie_flat(shape, rotation, offset):
     """Turn a part from the drawing's pose to its own board's frame, then set it on z = 0 at the origin."""
-    u, _, w = np.linalg.svd(np.array(rotation))
-    q, t = u @ w, offset
-    m = FreeCAD.Matrix(*[float(x) for x in (*q[0], t[0], *q[1], t[1], *q[2], t[2], 0, 0, 0, 1)])
-    return to_origin(moved(shape, m.inverse()))
+    return to_origin(moved(shape, placement(nearest_rotation(rotation), offset).inverse()))
 
 
 sizes = {}
@@ -53,6 +51,10 @@ def save(shape, name):
     if abs(back.Volume - shape.Volume) > 1e-3 * shape.Volume:
         raise SystemExit(f"{name} changed when saved")
     sizes[name] = (b.XLength, b.YLength, b.ZLength)
+    tiny = specks(back)
+    if tiny:
+        places = ", ".join("({:.1f}, {:.1f}, {:.1f})".format(*t.CenterOfMass) for t in tiny[:5])
+        print(f"warning: {name} has {len(tiny)} faces or edges under 0.05 mm, such as at {places}")
     print(f"{name}: {b.XLength:.1f} x {b.YLength:.1f} x {b.ZLength:.1f} mm, {back.Volume / 1000:.1f} cm3")
 
 
@@ -82,4 +84,4 @@ if not ending:
     save(lie_flat(part("L", "leg_flat"), g["Rm"], g["tm"]), "Flat_foot")
     j = json.load(open(f"{out}/L/m/joint.json"))
     k = part("L", "knob")
-    save(to_origin(moved(k, FreeCAD.Rotation(FreeCAD.Vector(*j["d"]), FreeCAD.Vector(0, 0, -1)).toMatrix())), "Hinge_knob")
+    save(to_origin(moved(k, FreeCAD.Rotation(FreeCAD.Vector(*j["along"]), FreeCAD.Vector(0, 0, -1)).toMatrix())), "Hinge_knob")

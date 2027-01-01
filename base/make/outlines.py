@@ -1,20 +1,107 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
-# Reads the board outlines, puck and thumb screw positions from starship.kicad_pcb. The right half is mirrored onto the left one.
-# KiCad's python, from the repo folder: outlines.py <output folder>
-import pcbnew,json,sys,numpy as np,boards
+"""Reads the board outlines, puck and thumb screw positions from starship.kicad_pcb, in mm with y upwards.
+
+The right half is mirrored onto the left one, so both are drawn the same way.
+KiCad's Python, from the repo folder: outlines.py <output folder>
+"""
+import json
 import os
-HERE=os.path.dirname(os.path.abspath(__file__));S=sys.argv[1];mm=pcbnew.ToMM;src="starship.kicad_pcb";b=boards.load(src);ps=pcbnew.SHAPE_POLY_SET();b.GetBoardPolygonOutlines(ps,False)
-TR=dict(main=(419.631,-.3565),thumb=(420.981,-.601));P=lambda o:np.array([(mm(o.CPoint(k).x),-mm(o.CPoint(k).y)) for k in range(o.PointCount())]);ar=lambda q:sum(a[0]*c[1]-c[0]*a[1] for a,c in zip(q,np.roll(q,-1,0)))/2
-F={f.GetReference():f for f in b.GetFootprints()};pos=lambda r:np.array([[mm(F[r].GetPosition().x),-mm(F[r].GetPosition().y)]]);old=json.load(open(HERE+"/start/geo.json"))
-for side in"LR":
-    mir=(lambda q,g:np.c_[TR[g][0]-q[:,0],q[:,1]+TR[g][1]]) if side=="R" else (lambda q,g:q)
-    G={k:old[k] for k in("Rm","tm","Rt","tt")};box={}
-    for i in range(ps.OutlineCount()):
-        bb=ps.Outline(i).BBox();l,w=mm(bb.GetLeft()),mm(bb.GetWidth())
-        if (l<210)!=(side=="L"):continue
-        g="main" if w>100 else "thumb";bb.Inflate(pcbnew.FromMM(3));box[g]=bb;q=mir(P(ps.Outline(i)),g);s=np.sign(ar(np.array(old[g])));G[g]=(q if ar(q)*s>0 else q[::-1]).tolist()
-        if g=="thumb":
-            G["thumb_holes"]=[]
-            for h in range(ps.HoleCount(i)):q=mir(P(ps.Hole(i,h)),g);s=np.sign(ar(np.array(old["thumb_holes"][0])));G["thumb_holes"].append((q if ar(q)*s>0 else q[::-1]).tolist())
-    a=dict(L=("H206",("H303","H304","H305","H306")),R=("H406",("H501","H504","H505","H506")))[side]
-    G["puck"]=mir(pos(a[0]),"main")[0].tolist();G["thumb_screws"]=[mir(pos(h),"thumb")[0].tolist() for h in a[1]];os.makedirs(f"{S}/{side}/m",exist_ok=True);json.dump(G,open(f"{S}/{side}/m/geo0.json","w"));print(side,"puck",np.round(G["puck"],2),"screws",np.round(G["thumb_screws"],1).tolist())
+import sys
+
+import numpy as np
+import pcbnew
+
+import boards
+from geometry import mirror_to_left
+
+PUCK = {"L": "H206", "R": "H406"}
+THUMB_SCREWS = {"L": ("H303", "H304", "H305", "H306"), "R": ("H501", "H504", "H505", "H506")}
+
+
+def xy(point):
+    return pcbnew.ToMM(point.x), -pcbnew.ToMM(point.y)
+
+
+def clockwise(points):
+    x, y = points.T
+    return points if (x * np.roll(y, -1) - np.roll(x, -1) * y).sum() < 0 else points[::-1]
+
+
+def which_board(box):
+    """The half and the name of the board with these limits."""
+    half = "L" if pcbnew.ToMM(box.GetLeft()) < 210 else "R"
+    return half, "main" if pcbnew.ToMM(box.GetWidth()) > 100 else "thumb"
+
+
+def edge_loops(board):
+    """The lines and arcs of each board's edge in order, each as its start and, for an arc, its middle. It ends where the next starts."""
+    def gap(a, b):
+        return (a - b).EuclideanNorm()
+
+    left = [d for d in board.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts]
+    while left:
+        edge = left.pop(0)
+        first, end, box = edge.GetStart(), edge.GetEnd(), edge.GetBoundingBox()
+        loop = [(first, edge)]
+        while gap(end, first) > pcbnew.FromMM(0.01):
+            edge = min(left, key=lambda d: min(gap(d.GetStart(), end), gap(d.GetEnd(), end)))
+            left.remove(edge)
+            start, end = sorted((edge.GetStart(), edge.GetEnd()), key=lambda p: gap(p, end))
+            if gap(start, loop[-1][1].GetStart()) > pcbnew.FromMM(0.01) < gap(start, loop[-1][1].GetEnd()):
+                raise SystemExit(f"the board's edge has a gap near {xy(start)}")
+            loop.append((start, edge))
+            box.Merge(edge.GetBoundingBox())
+        yield which_board(box), [[xy(start)] + ([xy(d.GetArcMid())] if d.GetShape() == pcbnew.SHAPE_T_ARC else []) for start, d in loop]
+
+
+def same_points(a, b):
+    """Whether two lists of points are in the same places, in any order, give or take KiCad's rounding."""
+    a, b = (np.array([point for group in groups for point in group]) for groups in (a, b))
+    apart = np.linalg.norm(a[:, None] - b[None], axis=2)
+    return max(apart.min(0).max(), apart.min(1).max()) < 0.01
+
+
+def main(out):
+    board = boards.load("starship.kicad_pcb")
+    shapes = pcbnew.SHAPE_POLY_SET()
+    board.GetBoardPolygonOutlines(shapes, False)
+    places = {f.GetReference(): xy(f.GetPosition()) for f in board.GetFootprints()}
+
+    halves = {"L": {}, "R": {}}
+
+    def to_left(points, half, name):
+        return mirror_to_left(points, name) if half == "R" else np.array(points)
+
+    for (half, name), loop in edge_loops(board):
+        halves[half][f"{name}_edges"] = [to_left(edge, half, name).tolist() for edge in loop]
+    for i in range(shapes.OutlineCount()):
+        half, name = which_board(shapes.Outline(i).BBox())
+
+        def outline(line):
+            return clockwise(to_left([xy(line.CPoint(k)) for k in range(line.PointCount())], half, name)).tolist()
+
+        halves[half][name] = outline(shapes.Outline(i))
+        if name == "thumb":
+            halves[half]["thumb_holes"] = [outline(shapes.Hole(i, k)) for k in range(shapes.HoleCount(i))]
+
+    for half, found in halves.items():
+        found["puck"] = to_left([places[PUCK[half]]], half, "main")[0].tolist()
+        found["thumb_screws"] = to_left([places[name] for name in THUMB_SCREWS[half]], half, "thumb").tolist()
+        print(half, "puck", np.round(found["puck"], 2), "thumb screws", np.round(found["thumb_screws"], 1).tolist())
+
+    # KiCad's rounding can put the halves a few thousandths of a mm apart. Use the same numbers, so the trays match exactly
+    left, right = halves["L"], halves["R"]
+    shared = [(left[k], right[k]) for k in ("main_edges", "thumb_edges")]
+    shared.append(tuple([[half["puck"], *half["thumb_screws"]]] for half in (left, right)))
+    if all(same_points(a, b) for a, b in shared):
+        right.update({k: v for k, v in left.items() if k != "thumb_holes"})
+    else:
+        print("the two halves of the board aren't mirror images, so their trays will differ")
+    for half, found in halves.items():
+        os.makedirs(f"{out}/{half}/m", exist_ok=True)
+        with open(f"{out}/{half}/m/board.json", "w") as file:
+            json.dump(found, file)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

@@ -1,23 +1,41 @@
 # SPDX-License-Identifier: CC-BY-SA-4.0
-# Real parts, keycaps and feet at a given fold minus 40. KiCad's python: swing.py <half> -40 17 140
-# real parts and keycaps, through the whole swing
-import sys,json,numpy as np
-import os
-HERE=os.path.dirname(os.path.abspath(__file__));__file__=HERE+"/fit.py";S0=sys.argv[1];src=open(HERE+"/fit.py").read();exec(src[:src.index("T={n:")].replace("sys.argv[-1]",'"m"'))
-J=json.load(open(S0+"/m/joint.json"));ax,dv=np.array(J["axis"]),np.array(J["d"]);um,nm,ut,nt=[np.array(J[k]) for k in("um","nm","ut","nt")];sg=1 if np.cross(dv,ut)@nt<0 else -1
-def pts(g,R,t):
-    P=[v for p,v,f,m in lg(f"{S0}/models/{g}_parts.glb") if tuple(round(x,3) for x in m.get("pbrMetallicRoughness",{}).get("baseColorFactor",[0]))[:3]!=(.604,.621,.692)]
-    for k in("plinth",):P+=[v for p,v,f,m in lg(f"{S0}/models/{g}_{k}.glb")]
-    return np.unique((np.vstack(P)@np.array(G[R]).T+G[t]).round(2),axis=0)
-A,B=pts("main","Rm","tm"),pts("thumb","Rt","tt");T={n:ls(f"{S0}/m/{n}.stl") for n in("main_tray","main_pcb","puck","leg","feet","thumb_tray","thumb_pcb")}
-def rot(P,a):
-    a=np.radians(a)*sg;q=P-ax;return ax+q*np.cos(a)+np.cross(dv,q)*np.sin(a)+np.outer(q@dv,dv)*(1-np.cos(a))
-def hit(tri,P):
-    lo,hi=tri.reshape(-1,3).min(0),tri.reshape(-1,3).max(0);w=P[((P>lo)&(P<hi)).all(1)];return int(inside(tri,w).sum()) if len(w) else 0
-foot=T["feet"].reshape(-1,3);tri=T["feet"];c=(tri.mean(1)-G["tm"])@np.array(G["Rm"]);isT=(c[:,0]>70)&(c[:,1]<-90);FT=tri[isT]
-i_,j_=np.meshgrid(range(5),range(5));o=i_+j_<=4;i_,j_=i_[o]/4,j_[o]/4
-FT=(FT[:,None,0]*(1-i_-j_)[None,:,None]+FT[:,None,1]*i_[None,:,None]+FT[:,None,2]*j_[None,:,None]).reshape(-1,3);FT=np.unique(FT.round(2),axis=0)
-low=A[((A-G["tm"])@np.array(G["Rm"]))[:,2]<-.05]
-for a in map(float,sys.argv[2:]):
-    s=0 if any(abs(a-q)<.01 for q in(-40,J["pos"]["normal"]["turn"],140)) else -1.6;b=rot(B,a)+dv*s;inv=rot(A-dv*s,-a)
-    print(f"{a:5.1f} deg: thumb parts in",{n:hit(T[n],b) for n in("main_tray","main_pcb","puck","leg")},"| rubber feet in",{n:hit(T[n],rot(FT,a)+dv*s) for n in("main_tray","main_pcb","puck","leg")},"nearest socket or pin",round(min(float(np.linalg.norm(low-p,axis=1).min()) for p in (rot(FT,a)+dv*s)[::25]),1),"| main parts in",{n:hit(T[n],inv) for n in("thumb_tray","thumb_pcb")},flush=True)
+"""Do the switches, keycaps, domes or trays of one side hit the other while the thumb folds?
+
+KiCad's Python: swing.py <half> [folds, such as 0 57 100 180]. Between the three locked positions the thumb is slid out.
+"""
+import sys
+
+import numpy as np
+
+from common import Half, inside, sample
+
+from sizes import SLIDE
+
+half = Half(sys.argv[1])
+folds = [float(a) for a in sys.argv[2:]] or [0, 30, half.typing_fold, 100, 140, 180]
+
+
+def board_points(board):
+    points = np.vstack([p for kind in ("parts", "plinth") for _, p, _, _ in half.on_board(board, kind)])
+    return half.placed(np.unique(points.round(2), axis=0), board)
+
+
+def hits(points, names):
+    counts = {name: int(inside(solids[name], points).sum()) for name in names}
+    return ", ".join(f"{count} points in {name}" for name, count in counts.items() if count) or "clear"
+
+
+MAIN, THUMB = ("main_tray", "main_pcb", "puck", "leg"), ("thumb_tray", "thumb_pcb")
+solids = {name: half.printed(name) for name in MAIN + THUMB}
+main, thumb = board_points("main"), board_points("thumb")
+domes = np.unique(sample(half.printed("thumb_domes"), 0.5).round(2), axis=0)
+pins = main[half.to_board(main, "main")[:, 2] < -0.05]
+for fold in folds:
+    locked = any(abs(fold - f) < 0.01 for f in (0, half.typing_fold, 180))
+    slide = half.joint["along"] * (0 if locked else -SLIDE)
+    turn = fold - half.joint["fold"]
+    back = half.swing(main - slide, -turn)          # the main board's parts, seen from the thumb
+    swung = half.swing(domes, turn) + slide
+    gap = min(float(np.linalg.norm(pins - p, axis=1).min()) for p in swung[::25])
+    print(f"fold {fold:g}: thumb board parts {hits(half.swing(thumb, turn) + slide, MAIN)} | main board parts {hits(back, THUMB)} | "
+          f"thumb domes {hits(swung, MAIN)}, {gap:.1f} mm from the nearest socket or pin", flush=True)

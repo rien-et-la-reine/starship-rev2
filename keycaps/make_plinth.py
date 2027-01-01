@@ -100,6 +100,42 @@ def _around(points, focus=()):
     return np.radians(np.interp(np.linspace(0, total[-1], points, endpoint=False), total, fine))
 
 
+class _Outline:
+    """The points that go round every ring of a cap. Wide caps have a straight run in the middle of the front and back."""
+
+    def __init__(self, half, focus):
+        angles = _around(240 if focus else 176, focus)
+        shift = np.zeros(len(angles))
+        self.corners = [0, 44, 88, 132]                 # where the STEP surfaces are split
+        if half:                                        # split the ring at the middle and add straight runs
+            run = np.linspace(half, -half, 2 * int(12 * half / 4.76) + 2)
+            up, down = np.full(len(run), np.pi / 2), np.full(len(run), 1.5 * np.pi)
+            angles = np.r_[angles[:44], up, angles[45:132], down, angles[133:]]
+            shift = np.r_[np.full(44, half), run, np.full(87, -half), -run, np.full(43, half)]
+            self.corners = [0, 44, 43 + len(run), 131 + len(run), 130 + 2 * len(run)]
+        self.cos, self.sin = np.cos(angles), np.sin(angles)
+        self.cos[np.abs(self.cos) < 1e-12] = 0
+        self.sin[np.abs(self.sin) < 1e-12] = 0
+        self.move = np.c_[shift, 0 * shift]             # from a 1u cap's outline to this one's
+
+    def __len__(self):
+        return len(self.cos)
+
+    def squircle(self, h, power):
+        """Between a circle (power 2) and a square. `h` is half its width."""
+        cos, sin = self.cos, self.sin
+        return np.c_[cos, sin] * ((np.abs(cos / h) ** power + np.abs(sin / h) ** power) ** (-1 / power))[:, None]
+
+    def rounded_square(self, h, r):
+        lo, hi = np.zeros(len(self)), np.full(len(self), 2 * h)
+        for _ in range(50):
+            mid = (lo + hi) / 2
+            qx, qy = np.abs(mid * self.cos) - (h - r), np.abs(mid * self.sin) - (h - r)
+            d = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+            lo, hi = np.where(d < 0, mid, lo), np.where(d < 0, hi, mid)
+        return np.c_[lo * self.cos, lo * self.sin]
+
+
 def _join(a, b):
     """Triangles between two rings with the same number of points."""
     i = np.arange(len(a))
@@ -247,6 +283,18 @@ def _post(x, bottom, slot_width, s, ceiling):
     return faces + [f + at for f in inside], rings, [mouth + at, throat + at, top + at]
 
 
+def _ceiling_sheet(edge, roots):
+    """Triangles across the ceiling inside `edge`, with a hole for each stem. `roots` are the rings where the stems start."""
+    points = np.concatenate([edge] + roots)
+    owner = np.r_[np.zeros(len(edge), int), np.repeat(np.arange(1, len(roots) + 1), 96)]
+    tri = Delaunay(points[:, :2]).simplices
+    o = owner[tri]
+    sheet = points[tri[~((o[:, 0] > 0) & (o[:, 0] == o[:, 1]) & (o[:, 1] == o[:, 2]))]]
+    up = np.cross(sheet[:, 1] - sheet[:, 0], sheet[:, 2] - sheet[:, 0])[:, 2] > 0
+    sheet[up] = sheet[up][:, ::-1]
+    return sheet
+
+
 def build_cap(s, units=1.0, thumb=False, tilt=0.0, front_dimples=0, side_dimple=False, back_dots=0, mark=None, solid=False):
     """Returns one cap as an array of triangles, or as a FreeCAD solid, at its height above the board."""
     stabilized = units >= 2.0
@@ -260,32 +308,8 @@ def build_cap(s, units=1.0, thumb=False, tilt=0.0, front_dimples=0, side_dimple=
         focus.append((0, 9, 5))
     if back_dots:
         focus.append((90, 26, 2.2))
-    angles = _around(240 if focus else 176, focus)
-    shift = np.zeros(len(angles))
-    if half:                                            # split the ring at the middle and add straight runs
-        run = np.linspace(half, -half, 2 * int(12 * half / 4.76) + 2)
-        up, down = np.full(len(run), np.pi / 2), np.full(len(run), 1.5 * np.pi)
-        angles = np.r_[angles[:44], up, angles[45:132], down, angles[133:]]
-        shift = np.r_[np.full(44, half), run, np.full(87, -half), -run, np.full(43, half)]
-    cos, sin = np.cos(angles), np.sin(angles)
-    cos[np.abs(cos) < 1e-12] = 0
-    sin[np.abs(sin) < 1e-12] = 0
-    move = np.c_[shift, 0 * shift]
-    corners = [0, 44, 88, 132]                          # where the STEP surfaces are split
-    if half:
-        corners = [0, 44, 43 + len(run), 131 + len(run), 130 + 2 * len(run)]
-
-    def squircle(h, power):
-        return np.c_[cos, sin] * ((np.abs(cos / h) ** power + np.abs(sin / h) ** power) ** (-1 / power))[:, None]
-
-    def rounded_square(h, r):
-        lo, hi = np.zeros(len(angles)), np.full(len(angles), 2 * h)
-        for _ in range(50):
-            mid = (lo + hi) / 2
-            qx, qy = np.abs(mid * cos) - (h - r), np.abs(mid * sin) - (h - r)
-            d = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
-            lo, hi = np.where(d < 0, mid, lo), np.where(d < 0, hi, mid)
-        return np.c_[lo * cos, lo * sin]
+    outline = _Outline(half, focus)
+    cos, sin, move, squircle, rounded_square = outline.cos, outline.sin, outline.move, outline.squircle, outline.rounded_square
 
     # the finger surface
     foot_z = LEDGE + FOOT_FILLET
@@ -339,7 +363,7 @@ def build_cap(s, units=1.0, thumb=False, tilt=0.0, front_dimples=0, side_dimple=
     bands.append(len(rings) - 1)
 
     foot = squircle(FOOT, 5.8)
-    size = np.full(len(angles), width)
+    size = np.full(len(outline), width)
     for _ in range(30):                                 # the wall's height and its lean depend on each other
         rim = foot * ((size - TOP_EDGE) / FOOT)[:, None]
         rim_z = top(rim + move)
@@ -387,15 +411,7 @@ def build_cap(s, units=1.0, thumb=False, tilt=0.0, front_dimples=0, side_dimple=
         roots.append(stem[0])
         stems.append((stem, slots))
 
-    # ceiling, with a hole for each stem
-    points = np.concatenate([rings[-1]] + roots)
-    owner = np.r_[np.zeros(len(angles), int), np.repeat(np.arange(1, len(roots) + 1), 96)]
-    tri = Delaunay(points[:, :2]).simplices
-    o = owner[tri]
-    sheet = points[tri[~((o[:, 0] > 0) & (o[:, 0] == o[:, 1]) & (o[:, 1] == o[:, 2]))]]
-    up = np.cross(sheet[:, 1] - sheet[:, 0], sheet[:, 2] - sheet[:, 0])[:, 2] > 0
-    sheet[up] = sheet[up][:, ::-1]
-    faces.append(sheet)
+    faces.append(_ceiling_sheet(rings[-1], roots))
 
     faces = np.concatenate(faces)
     area = np.linalg.norm(np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0]), axis=1)
@@ -407,7 +423,7 @@ def build_cap(s, units=1.0, thumb=False, tilt=0.0, front_dimples=0, side_dimple=
     check_closed(faces)
     if solid:
         outside = [skin[a:b + 1] for a, b in zip(bands, bands[1:])]
-        return _solid(outside, rings, stems, corners, top, half, mark, s["homing_height"])
+        return _solid(outside, rings, stems, outline.corners, top, half, mark, s["homing_height"])
     return faces
 
 

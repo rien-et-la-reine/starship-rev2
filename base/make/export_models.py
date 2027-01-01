@@ -8,7 +8,8 @@ import boards
 import pcbnew
 
 out = sys.argv[1]
-cli = os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe")
+cli = (shutil.which("kicad-cli", path=os.path.dirname(sys.executable)) or shutil.which("kicad-cli")
+       or "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 repo = os.getcwd().replace("\\", "/")
 source = "starship.kicad_pcb"
 
